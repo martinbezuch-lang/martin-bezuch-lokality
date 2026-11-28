@@ -5028,10 +5028,10 @@
         const athB = compareState.athleteBId ? db.athletes.find(a => String(a.id) === String(compareState.athleteBId)) : null;
 
         if (inputA) {
-          inputA.value = athA ? `${getFlag(athA.country)} ${athA.name} (${athA.country})${athA.isCelebrity ? ' ⭐' : ''}` : '';
+          inputA.value = athA ? `${getFlag(athA.country)} ${surnameFirst(athA.name)} (${athA.country})${athA.isCelebrity ? ' ⭐' : ''}` : '';
         }
         if (inputB) {
-          inputB.value = athB ? `${getFlag(athB.country)} ${athB.name} (${athB.country})${athB.isCelebrity ? ' ⭐' : ''}` : '';
+          inputB.value = athB ? `${getFlag(athB.country)} ${surnameFirst(athB.name)} (${athB.country})${athB.isCelebrity ? ' ⭐' : ''}` : '';
         }
         syncCompareClear();
       }
@@ -5059,6 +5059,7 @@
             if (!q) return true;
             return (a.name || '').toLowerCase().includes(q) || (a.country || '').toLowerCase().includes(q);
           })
+          .sort((x, y) => surnameFirst(x.name).localeCompare(surnameFirst(y.name), 'sk'))
           .slice(0, 25);
 
         box.innerHTML = '';
@@ -5073,8 +5074,8 @@
           btn.type = 'button';
           btn.className = 'w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-blue-500/15 transition cursor-pointer';
           btn.innerHTML = `
-            <span class="font-medium truncate">${getFlag(ath.country)} ${escapeHtml(ath.name)} (${escapeHtml(ath.country)})</span>
-            <span class="opacity-70 shrink-0">${ath.gender === 'Z' ? '♀ Žena' : '♂ Muž'}${ath.isCelebrity ? ' · ⭐' : ''}</span>
+            <span class="font-medium truncate">${getFlag(ath.country)} ${escapeHtml(surnameFirst(ath.name))} (${escapeHtml(ath.country)})</span>
+            <span class="opacity-70 shrink-0 inline-flex items-center gap-1" title="${ath.gender === 'Z' ? 'Žena' : 'Muž'}">${ath.gender === 'Z' ? '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/></svg>' : '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M15 4h5v5"/></svg>'}${ath.isCelebrity ? ' ⭐' : ''}</span>
           `;
           btn.addEventListener('mousedown', (e) => {
             e.preventDefault();
