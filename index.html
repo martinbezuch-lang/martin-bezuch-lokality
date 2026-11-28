@@ -443,6 +443,9 @@
     #leaderboard-body td:nth-child(1) span { padding: 2px 6px; font-size: 11px; }
     #leaderboard-body td:nth-child(5) span, #leaderboard-body td:nth-child(6) button { padding: 2px 7px; font-size: 11px; }
     #leaderboard-body td:nth-child(7) button { padding: 4px 7px !important; font-size: 11px !important; }
+    #leaderboard-section { --lbbg: #ffffff; }
+    body.dark-chess #leaderboard-section { --lbbg: #14203a; }
+    #leaderboard-section table thead th:nth-child(-n+2) { z-index: 6; }
     #leaderboard-section table th:nth-child(1), #leaderboard-body td:nth-child(1) { position: sticky; left: 0; z-index: 2; width: 48px; min-width: 48px; max-width: 48px; background-color: var(--lbbg); }
     #leaderboard-section table th:nth-child(2), #leaderboard-body td:nth-child(2) { position: sticky; left: 48px; z-index: 2; background-color: var(--lbbg); box-shadow: 4px 0 6px -4px rgba(0,0,0,.35); }
     #leaderboard-body tr:nth-child(even) td:nth-child(-n+2) { background-color: color-mix(in srgb, var(--lbbg) 94%, #94a3b8); }
