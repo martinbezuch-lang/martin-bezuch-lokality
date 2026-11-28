@@ -507,7 +507,7 @@
         <p>Reakcia, pamäť a postreh v 25 krátkych testoch. Otestuj sa za minútu a porovnaj sa s ostatnými.</p>
       </div>
       <div class="hb-hero-btns">
-        <a href="benchmark.html#reakcia" class="hb-btn1">⚡ Spusti test</a>
+        <a id="hero-start" href="benchmark.html#reakcia" class="hb-btn1">⚡ Spusti test</a>
         <a href="benchmark.html" class="hb-btn2">🧠 Všetky testy</a>
       </div>
     </section>
@@ -3364,6 +3364,7 @@
         syncAgeFilterBadge();
 
         const sport = getSportById(selectedSportId);
+        { const hs = document.getElementById('hero-start'); if (hs) hs.setAttribute('href', 'benchmark.html#' + encodeURIComponent(sport && sport.kind === 'cognitive' && sport.hbTest ? sport.hbTest : 'reakcia')); }
         if (!sport) return;
         if (perKg && sport.unit !== 'kg') perKg = false;
         syncFiltersUi();
