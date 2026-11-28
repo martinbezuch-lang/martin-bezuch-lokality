@@ -371,13 +371,14 @@ run(a,done){let ok=0,bad=0,ink;const end=performance.now()+30000;
   if(r<=0){const g=gaps(ts);if(g.filter(x=>x<250).length>=10)flag('fast');if(g.length>10&&cv(g)<.08)flag('robot')}
   if(r<=0)return done(Math.max(0,ok-bad),`${tx('correct')} ${ok} · ${tx('wrong')} ${bad}`);later(tick,200)};
  next();tick()}},
-{id:'klikanie',g:'×5',dec:1,u:U('klikov/s','kliků/s'),name:U('Rýchlosť klikania','Rychlost klikání'),desc:U('Koľko klikov zvládneš za 5 sekúnd? Čas sa spustí prvým klikom.','Kolik kliknutí zvládneš za 5 sekund? Čas se spustí prvním kliknutím.'),
+{id:'klikanie',g:'×5',dec:1,u:U('klikov/s','kliků/s'),name:U('Rýchlosť klikania','Rychlost klikání'),desc:U('Koľko klikov zvládneš za 5 sekúnd jedným prstom? Čas sa spustí prvým klikom.','Kolik kliknutí zvládneš za 5 sekund jedním prstem? Čas se spustí prvním kliknutím.'),
 run(a,done){let n=0,t0=0;
  a.innerHTML=`<div class=hud>${tx('cpsStart')}</div><button class=pad>${tx('clickHere')}</button>`;
  const pad=Q(a,'.pad'),hud=Q(a,'.hud');
  const tick=()=>{const r=5-(performance.now()-t0)/1000;hud.textContent=dec(Math.max(0,r).toFixed(1))+' s';if(r>0)later(tick,100)};
  const ts=[];pad.addEventListener('pointerdown',()=>ts.push(performance.now()));
- pad.onpointerdown=e=>{e.preventDefault();if(!t0){t0=performance.now();tick();later(()=>{pad.disabled=true;if(n/5>20)flag('fast');if(n>15&&cv(gaps(ts))<.06)flag('robot');done(Math.round(n/5*10)/10,`${n} ${tx('clicksTotal')}`)},5000)}n++;pad.textContent=n}}},
+ const down=new Set(),up=e=>down.delete(e.pointerId);pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);pad.addEventListener('pointerleave',up);
+ pad.onpointerdown=e=>{e.preventDefault();const multi=down.size>0;down.add(e.pointerId);if(multi){ts.pop();return}if(!t0){t0=performance.now();tick();later(()=>{pad.disabled=true;if(n/5>16)flag('fast');if(n>15&&cv(gaps(ts))<.06)flag('robot');done(Math.round(n/5*10)/10,`${n} ${tx('clicksTotal')}`)},5000)}n++;pad.textContent=n}}},
 {id:'pocty',g:'±',u:U('príkladov','příkladů'),name:U('Rýchle počty','Rychlé počty'),desc:U('Vyrieš čo najviac príkladov za 60 sekúnd. Správna odpoveď sa potvrdí sama.','Vyřeš co nejvíc příkladů za 60 sekund. Správná odpověď se potvrdí sama.'),
 run(a,done){let solved=0,ans;const end=performance.now()+60000;
  a.innerHTML=`<div class=hud></div><div class=num></div><div class=ask><input inputmode=numeric autocomplete=off aria-label="odpoveď"><button class="btn ghost">${tx('skip')}</button></div>`;
