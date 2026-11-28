@@ -675,7 +675,7 @@
           <div class="space-y-1.5 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span id="profile-country-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/10">🇸🇰 Slovensko</span>
-              <span id="profile-gender-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/10">♂ Muž</span>
+              <span id="profile-gender-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/10 inline-flex items-center gap-1"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M15 4h5v5"/></svg><span>Muž</span></span>
               <span id="profile-followers-pill" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/10" title="Koľko ľudí ho sleduje alebo má medzi priateľmi"></span>
               <span id="profile-views-pill" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/10" title="Počet zobrazení profilu (jeden návštevník sa počíta najviac raz za deň)"></span>
               <span id="profile-social-links" class="hidden inline-flex items-center gap-1.5 flex-wrap"></span>
@@ -4271,7 +4271,7 @@
           ls.classList.toggle('hidden', !txt);
         }
         document.getElementById('profile-country-pill').textContent = `${getFlag(athlete.country)} ${athlete.country}`;
-        document.getElementById('profile-gender-pill').textContent = athlete.gender === 'Z' ? '♀ Žena' : '♂ Muž';
+        document.getElementById('profile-gender-pill').innerHTML = athlete.gender === 'Z' ? '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/></svg><span>Žena</span>' : '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M15 4h5v5"/></svg><span>Muž</span>';
         renderSocialLinks(athlete);
         { const rvp = document.getElementById('rec-video-public'); if (rvp && !document.getElementById('rec-video-input').value) rvp.checked = !(ownProfileRow && ownProfileRow.video_default_public === false); }
         document.getElementById('profile-celeb-pill').classList.toggle('hidden', !athlete.isCelebrity);
