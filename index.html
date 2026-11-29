@@ -585,7 +585,8 @@
 
     <!-- Hlavný rebríček -->
     <section id="leaderboard-section" class="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200/70 flex items-center justify-between gap-2">
+      <div class="px-2 sm:px-4 py-3.5 border-b border-slate-200/70 flex items-center justify-between gap-2">
+        <button id="lb-prev" type="button" aria-label="Predchádzajúci rebríček" class="lb-arrow hidden w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl border border-slate-500/25 bg-slate-500/10 hover:bg-slate-500/20 font-bold text-lg leading-none cursor-pointer">‹</button>
         <div class="flex items-center gap-2.5 min-w-0 flex-1 flex-wrap">
           <span id="leaderboard-sport-logo" class="shrink-0"><span class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-[11px] font-bold border shrink-0" style="background:#2563eb14;border-color:#2563eb38;color:#2563eb">B</span></span>
           <h2 id="leaderboard-title" class="flex-1 basis-0 min-w-[9rem] text-sm sm:text-base font-bold leading-snug">Biceps 1 minúta — 🇸🇰 Slovensko (Muži)</h2>
@@ -595,13 +596,9 @@
           <span id="leaderboard-count" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 whitespace-nowrap">1 účastníkov</span>
         </div>
         <a id="hb-cta" href="benchmark.html" class="hidden shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition no-underline">🧠 Otestuj sa</a>
+        <button id="lb-next" type="button" aria-label="Ďalší rebríček" class="lb-arrow hidden w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl border border-slate-500/25 bg-slate-500/10 hover:bg-slate-500/20 font-bold text-lg leading-none cursor-pointer">›</button>
       </div>
 
-      <div id="lb-nav" class="hidden flex items-center justify-between gap-2 px-2 sm:px-4 py-1.5 border-b border-slate-200/70 text-xs sm:text-sm">
-        <button id="lb-prev" type="button" aria-label="Predchádzajúci rebríček" class="w-9 h-9 shrink-0 rounded-xl border border-slate-500/25 bg-slate-500/10 hover:bg-slate-500/20 font-bold text-lg leading-none cursor-pointer">‹</button>
-        <span id="lb-nav-label" class="flex-1 text-center font-semibold opacity-80 truncate"></span>
-        <button id="lb-next" type="button" aria-label="Ďalší rebríček" class="w-9 h-9 shrink-0 rounded-xl border border-slate-500/25 bg-slate-500/10 hover:bg-slate-500/20 font-bold text-lg leading-none cursor-pointer">›</button>
-      </div>
       <div id="rot-notice" class="hidden border-b border-amber-500/30 bg-amber-500/10 px-4 sm:px-6 py-2 text-xs sm:text-sm"></div>
       <div id="my-rank-banner" class="hidden border-b border-blue-500/25 bg-blue-500/10 text-xs sm:text-sm"></div>
 
@@ -3301,14 +3298,8 @@
       }
       function renderLbExtras() {
         const order = window.__chipOrder || [];
-        const nav = document.getElementById('lb-nav');
-        if (nav) {
-          const i = order.indexOf(selectedSportId);
-          nav.classList.toggle('hidden', order.length < 2 || i < 0);
-          const sp = getSportById(selectedSportId);
-          const lbl = document.getElementById('lb-nav-label');
-          if (lbl && sp) lbl.innerHTML = `<span>${escapeHtml(sp.name)}</span> · ${i + 1}/${order.length}`;
-        }
+        { const hide = order.length < 2 || order.indexOf(selectedSportId) < 0;
+          document.querySelectorAll('.lb-arrow').forEach(b => b.classList.toggle('hidden', hide)); }
         const box = document.getElementById('rot-notice');
         if (!box) return;
         if (!rotNotice || rotNotice.sportId !== selectedSportId) { box.classList.add('hidden'); box.innerHTML = ''; return; }
