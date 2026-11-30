@@ -1,0 +1,5 @@
+-- Pracovná pamäť: prechod na adaptívny n-back (výsledok = úroveň), staré výsledky v % vynulované, oznámenie hráčom
+-- (spustené cez MCP 2026-11-30)
+-- insert into notifications (user_id,type,payload) select distinct user_id,'system',jsonb_build_object('text','…') from records where sport_id='hb_nback';
+-- delete from records where sport_id='hb_nback'; delete from hb_runs where sport_id='hb_nback';
+-- update sports set name='Pracovná pamäť (n-back)', unit='-back', hb_min=0, hb_max=10 where id='hb_nback';
