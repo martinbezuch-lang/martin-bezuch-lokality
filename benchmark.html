@@ -412,18 +412,20 @@ run(a,done){let level=1,lives=3,lock=false;
   cs.forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(lock)return;
    if(+b.dataset.i===odd){level++;round()}else{lock=true;lives--;cs[odd].classList.add('hint');if(!lives)return later(()=>done(level-1),800);later(round,800)}})};
  round()}},
-{id:'bodky',g:'∴',u:U('správne','správně'),name:U('Počítanie bodiek','Počítání teček'),desc:U('Bodky sa ukážu na zlomok sekundy. Do 10 bodiek musíš trafiť presne, potom stačí ±10 %. Máš 3 životy.','Tečky se ukážou na zlomek sekundy. Do 10 teček musíš trefit přesně, pak stačí ±10 %. Máš 3 životy.'),
-run(a,done){let lives=3,score=0,r=0;
+{id:'bodky',g:'∴',u:U('správne','správně'),name:U('Počítanie bodiek','Počítání teček'),desc:U('Bodky sa ukážu na zlomok sekundy. Do 10 bodiek musíš trafiť presne, potom stačí ±10 %. Na odpoveď máš pár sekúnd a 3 životy.','Tečky se ukážou na zlomek sekundy. Do 10 teček musíš trefit přesně, pak stačí ±10 %. Na odpověď máš pár sekund a 3 životy.'),
+run(a,done){let lives=3,score=0,r=0,mx=0;
  const round=()=>{r++;const want=Math.min(60,3+r*2+R(0,3)),pts=[];let tries=0;
   while(pts.length<want&&tries++<6000){const x=R(12,388),y=R(12,248);if(pts.every(p=>(p[0]-x)**2+(p[1]-y)**2>21*21))pts.push([x,y])}
   a.innerHTML=`<div class=hud>${tx('lives')}: ${lives} · ${tx('correct')}: ${score}</div><svg class=dots viewBox="0 0 400 260" aria-hidden=true>${pts.map(p=>`<circle cx=${p[0]} cy=${p[1]} r=7 fill="#fff"/>`).join('')}</svg>`;
   later(()=>ask(pts.length),r<4?900:700)};
  const ask=n=>{a.innerHTML=`<form class=ask><label for=di>${tx('howMany')}</label><input id=di inputmode=numeric autocomplete=off><button class=btn>${tx('submit')}</button></form>`;
   const i=Q(a,'#di');i.focus();
-  Q(a,'form').onsubmit=e=>{e.preventDefault();const v=parseInt(i.value,10);const ok=n<=10?v===n:Math.abs(v-n)<=Math.max(1,Math.round(n*.1));
-   ok?score++:lives--;
+  const lim=n<=10?6:8,t0=performance.now(),hudT=document.createElement('div');hudT.className='hud';a.prepend(hudT);let over=false;
+  const tick=()=>{if(over)return;const left=Math.max(0,lim-(performance.now()-t0)/1000);hudT.textContent='⏱ '+left.toFixed(1)+' s';if(left<=0){over=true;Q(a,'form').requestSubmit?Q(a,'form').requestSubmit():Q(a,'form').onsubmit({preventDefault(){}});return}later(tick,100)};tick();
+  Q(a,'form').onsubmit=e=>{e.preventDefault();over=true;const late=(performance.now()-t0)/1000>lim+.2;const v=late?NaN:parseInt(i.value,10);const ok=!late&&(n<=10?v===n:Math.abs(v-n)<=Math.max(1,Math.round(n*.1)));
+   ok?score++:lives--;mx=Math.max(mx,ok?n:0);
    a.innerHTML=`<div class="word ${ok?'g':'b'}">${ok?tx('correct'):'✗'}</div><p>${tx('was')} ${n} · ${tx('yours')}: ${isNaN(v)?'—':v}</p><button class=btn>${lives?tx('next'):tx('result')}</button>`;
-   const b=Q(a,'button');b.focus();b.onclick=()=>lives?round():done(score)}};
+   const b=Q(a,'button');b.focus();b.onclick=()=>lives?round():done(score,score+' / '+r+' · max '+mx)}};
  round()}},
 {id:'skcz',g:'SK CZ',u:U('bodov','bodů'),name:U('Slovenské či české?','Slovenské, nebo české?'),desc:U('Rozhodni, či je slovo slovenské alebo české. Máš 45 sekúnd, správna odpoveď +1, chyba −1.','Rozhodni, jestli je slovo slovenské, nebo české. Máš 45 sekund, správná odpověď +1, chyba −1.'),
 run(a,done){const items=[...SKW.map(w=>[w,'sk']),...CZW.map(w=>[w,'cz'])];let deck=[],ok=0,bad=0,cur,lock=false;const end=performance.now()+45000;
