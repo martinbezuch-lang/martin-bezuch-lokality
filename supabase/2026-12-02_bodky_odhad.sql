@@ -1,0 +1,3 @@
+-- Počítanie bodiek -> Odhad bodiek (10 kôl, priemerná odchýlka %, nižšie = lepšie); staré výsledky vynulované, hráčom oznámenie (spustené cez MCP)
+-- update sports set name='Odhad bodiek', unit='% odchýlka', lower_is_better=true, hb_min=0, hb_max=100 where id='hb_bodky';
+-- delete from records where sport_id='hb_bodky'; delete from hb_runs where sport_id='hb_bodky';
