@@ -415,9 +415,9 @@ run(a,done){let level=1,lives=3,lock=false;
   cs.forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(lock)return;
    if(+b.dataset.i===odd){level++;round()}else{lock=true;lives--;cs[odd].classList.add('hint');if(!lives)return later(()=>done(level-1),800);later(round,800)}})};
  round()}},
-{id:'bodky',g:'∴',u:U('správne','správně'),name:U('Počítanie bodiek','Počítání teček'),desc:U('Bodky sa ukážu na zlomok sekundy. Do 10 bodiek musíš trafiť presne, potom stačí ±10 %. Na odpoveď máš pár sekúnd a 3 životy.','Tečky se ukážou na zlomek sekundy. Do 10 teček musíš trefit přesně, pak stačí ±10 %. Na odpověď máš pár sekund a 3 životy.'),
+{id:'bodky',g:'∴',u:U('správne','správně'),name:U('Počítanie bodiek','Počítání teček'),desc:U('Bodky sa ukážu na zlomok sekundy. Ich počet je náhodný a s každým kolom môže byť väčší. Do 10 bodiek musíš trafiť presne, potom stačí ±10 %. Na odpoveď máš pár sekúnd a 3 životy.','Tečky se ukážou na zlomek sekundy. Jejich počet je náhodný a s každým kolem může být větší. Do 10 teček musíš trefit přesně, pak stačí ±10 %. Na odpověď máš pár sekund a 3 životy.'),
 run(a,done){let lives=3,score=0,r=0,mx=0;
- const round=()=>{r++;const want=Math.min(60,3+r*2+R(0,3)),pts=[];let tries=0;
+ const round=()=>{r++;const hi=Math.min(60,9+r*3),want=r<=2?R(3,9):R(4,hi),pts=[];let tries=0;
   while(pts.length<want&&tries++<6000){const x=R(12,388),y=R(12,248);if(pts.every(p=>(p[0]-x)**2+(p[1]-y)**2>21*21))pts.push([x,y])}
   a.innerHTML=`<div class=hud>${tx('lives')}: ${lives} · ${tx('correct')}: ${score}</div><svg class=dots viewBox="0 0 400 260" aria-hidden=true>${pts.map(p=>`<circle cx=${p[0]} cy=${p[1]} r=7 fill="#fff"/>`).join('')}</svg>`;
   later(()=>ask(pts.length),r<4?900:700)};
