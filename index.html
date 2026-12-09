@@ -1659,7 +1659,9 @@
       const PAGE_SIZE = 100;
       let activeProfileAthleteId = null;
       let profileKind = (() => { try { const v = localStorage.getItem('profile_kind'); return v === 'body' || v === 'mind' ? v : ''; } catch (e) { return ''; } })();
-      const profileKindMatch = sp => !profileKind || (profileKind === 'mind' ? sp.kind === 'cognitive' : sp.kind !== 'cognitive');
+      // testy len pre slovenčinu/češtinu (Slovenské či české?, Vybrané slová) sa v iných jazykoch neukazujú
+      const hbLangOk = sp => { if (!sp || !['skcz', 'vybrane'].includes(sp.hbTest)) return true; let l = 'sk'; try { l = JSON.parse(localStorage.getItem('hb-lang')) || 'sk'; } catch (e) {} return l === 'sk' || l === 'cz'; };
+      const profileKindMatch = sp => hbLangOk(sp) && (!profileKind || (profileKind === 'mind' ? sp.kind === 'cognitive' : sp.kind !== 'cognitive'));
       let selectedProfileSportId = null;
       let profileSportFilterId = null;
       let ageBestsCollapsed = true;
@@ -3322,7 +3324,7 @@
         const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
         const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
         const has = (a, id) => { const v = getAthleteBestInSport(a, id); return v !== null && v !== undefined; };
-        const sports = db.sports.filter(sp => db.athletes.some(a => has(a, sp.id)));
+        const sports = db.sports.filter(sp => hbLangOk(sp) && db.athletes.some(a => has(a, sp.id)));
         if (!sports.length) return;
         const last = lsGet('hb-rot-last');
         const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -3344,7 +3346,7 @@
           } else {
             const n = (Number(lsGet('hb-rot-n')) || 0) + 1; lsSet('hb-rot-n', String(n));
             const mine = sports.filter(sp => now[sp.id] && sp.id !== last);
-            const untried = db.sports.filter(sp => sp.kind === 'cognitive' && sp.hbTest && !has(me, sp.id));
+            const untried = db.sports.filter(sp => sp.kind === 'cognitive' && sp.hbTest && hbLangOk(sp) && !has(me, sp.id));
             if ((n % 4 === 0 || !mine.length) && untried.length) { pick = rnd(untried); rotNotice = { sportId: pick.id, type: 'new' }; }
             else if (mine.length) pick = rnd(mine);
           }
@@ -3374,7 +3376,7 @@
         db.sports.forEach(sp => { sportCnt[sp.id] = db.athletes.filter(a => genderOk(a) && getAthleteBestInSport(a, sp.id) !== null).length; });
         const sportTotal = {};
         db.sports.forEach(sp => { sportTotal[sp.id] = db.athletes.filter(a => getAthleteBestInSport(a, sp.id) !== null).length; });
-        const sortedSports = db.sports.filter(sp => sportTotal[sp.id] > 0 || sp.id === selectedSportId).sort((a, b) => (window.DISC ? DISC.order(a) - DISC.order(b) : ((a.kind === 'cognitive' ? 0 : 1) - (b.kind === 'cognitive' ? 0 : 1))) || (sportCnt[b.id] - sportCnt[a.id]) || String(a.name).localeCompare(String(b.name), 'sk'));
+        const sortedSports = db.sports.filter(sp => (sportTotal[sp.id] > 0 && hbLangOk(sp)) || sp.id === selectedSportId).sort((a, b) => (window.DISC ? DISC.order(a) - DISC.order(b) : ((a.kind === 'cognitive' ? 0 : 1) - (b.kind === 'cognitive' ? 0 : 1))) || (sportCnt[b.id] - sportCnt[a.id]) || String(a.name).localeCompare(String(b.name), 'sk'));
         window.__chipOrder = sortedSports.map(sp => sp.id);
         sortedSports.forEach(sp => {
           const active = sp.id === selectedSportId;
@@ -5297,6 +5299,12 @@
         });
       }
 
+      window.addEventListener('hb-langchange', () => {
+        try {
+          if (!hbLangOk(getSportById(selectedSportId))) { const alt = db.sports.find(sp => sp.kind === 'cognitive' && hbLangOk(sp)); if (alt) selectedSportId = alt.id; }
+          refreshAllViews();
+        } catch (e) {}
+      });
       function refreshAllViews() {
         syncSuperAdminAccessVisibility();
         renderCountryTabs();
@@ -5799,7 +5807,7 @@
                 const n = db.athletes.filter(x => getAthleteBestInSport(x, sp.id) !== null).length;
                 if (n > bestN) { bestN = n; best = sp; }
               });
-              pickFrom(db.sports.filter(sp => sp.kind === 'cognitive'));
+              pickFrom(db.sports.filter(sp => sp.kind === 'cognitive' && hbLangOk(sp)));
               if (bestN <= 0) { best = null; bestN = -1; pickFrom(db.sports); }
               if (db.athletes.some(x => x.country === 'Slovensko')) selectedCountry = 'Slovensko';
               if (best && bestN > 0) {
@@ -5989,6 +5997,7 @@
     document.querySelectorAll('.site-lang').forEach(s => { s.value = l; });
     obs.disconnect(); apply(document.body); obs.observe(document.body, OPTS);
     if (document.title && D['__title']) document.title = (D['__title'][l] || D['__title'].sk || document.title);
+    try { window.dispatchEvent(new Event('hb-langchange')); } catch (e) {}
   }
   function mountPickers() {
     document.querySelectorAll('.site-lang').forEach(s => {
