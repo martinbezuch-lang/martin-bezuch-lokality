@@ -54,7 +54,7 @@
   // Športové disciplíny podľa id
   const SPORTS = {
     biceps_1m: ['sila', 'dumbbell'], bench_1m: ['sila', 'barbell'], squats_1m: ['sila', 'kettlebell'],
-    s_f6b5817d5a: ['sila', 'updown'], s_dbbc7a517c: ['sila', 'plank'],
+    s_f6b5817d5a: ['sila', 'updown'], s_dbbc7a517c: ['sila', 'plank'], s_edfc9d2f23: ['sila', 'situp'],
     treadmill_10m: ['vytrvalost', 'run'], treadmill_20m: ['vytrvalost', 'run'], treadmill_30m: ['vytrvalost', 'run'], treadmill_1h: ['vytrvalost', 'run'],
     swim_25m_25: ['voda', 'wave'], swim_50m_25: ['voda', 'wave'], swim_50m_50: ['voda', 'wave']
   };
@@ -93,6 +93,7 @@
     kettlebell: '<path d="M8 8a4 4 0 0 1 8 0"/><path d="M6.5 10h11l1.5 6a4 4 0 0 1-4 5H9a4 4 0 0 1-4-5z"/>',
     updown: '<path d="M12 3v18"/><path d="M8 7l4-4 4 4M8 17l4 4 4-4"/>',
     plank: '<circle cx="5" cy="9" r="2"/><path d="M7 11l13 3"/><path d="M8 11v6M20 14v3"/><path d="M3 19h19"/>',
+    situp: '<circle cx="7" cy="6" r="2"/><path d="M8 8.5l3.5 7.5H19"/><path d="M11.5 16 8 20"/><path d="M3 20h18"/>',
     run: '<circle cx="15" cy="4" r="2"/><path d="M13 8l-3 5 4 2-2 6"/><path d="M13 8l4 4 3-1"/><path d="M10 13l-5 1"/>',
     wave: '<path d="M2 16c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M2 20c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><circle cx="14" cy="7" r="2"/><path d="M5 12l5-4 4 3 4-2"/>'
   };
