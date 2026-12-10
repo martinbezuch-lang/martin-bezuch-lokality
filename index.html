@@ -914,7 +914,7 @@
             📋 Skopíruj posledné vložené údaje
           </button>
         </div>
-        <form id="profile-add-record-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <form id="profile-add-record-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
           <div>
             <label for="rec-sport-select" class="block text-xs font-semibold opacity-75 mb-1">Disciplína</label>
             <select id="rec-sport-select" class="w-full px-3 py-2 rounded-xl border border-slate-300/80 bg-transparent text-xs sm:text-sm outline-none"><option value="biceps_1m">Biceps 1 minúta (kg)</option><option value="squats_1m">Drepy 1 minúta (kg)</option><option value="bench_1m">Benchpress 1 minúta (kg)</option><option value="treadmill_10m">Bežecký pás 10 minút (m)</option><option value="treadmill_20m">Bežecký pás 20 minút (m)</option><option value="treadmill_30m">Bežecký pás 30 minút (m)</option><option value="treadmill_1h">Beh na páse 1 hodina (m)</option><option value="swim_25m_25">Plávanie 25m (25) (s)</option><option value="swim_50m_25">Plávanie 50m (25) (s)</option><option value="swim_50m_50">Plávanie 50m (50) (s)</option><option value="hb_sequence">HB Sequence (bodov)</option><option value="hb_number">HB Number Memory (bodov)</option></select>
@@ -922,6 +922,10 @@
           <div>
             <label for="rec-value-input" class="block text-xs font-semibold opacity-75 mb-1">Výkon</label>
             <input id="rec-value-input" type="number" step="any" required="" placeholder="napr. 2500" class="w-full px-3 py-2 rounded-xl border border-slate-300/80 bg-transparent text-xs sm:text-sm outline-none">
+            <div id="rec-calc" class="hidden mt-1.5">
+              <div class="flex items-center gap-1.5 text-xs"><input id="rec-reps" type="number" min="0" step="1" inputmode="numeric" placeholder="opak." aria-label="Počet opakovaní" class="w-16 px-2 py-1 rounded-lg border border-slate-300/80 bg-transparent outline-none"><span>×</span><input id="rec-kg" type="number" min="0" step="any" inputmode="decimal" placeholder="kg" aria-label="Hmotnosť v kg" class="w-16 px-2 py-1 rounded-lg border border-slate-300/80 bg-transparent outline-none"><span>kg</span></div>
+              <p id="rec-calc-hint" class="mt-1 text-[11px] opacity-70 leading-snug">Výkon = počet opakovaní × hmotnosť, napr. 40 × 92 kg = 3680.</p>
+            </div>
           </div>
           <div>
             <label for="rec-date-input" class="block text-xs font-semibold opacity-75 mb-1">Dátum</label>
@@ -935,7 +939,7 @@
             <label for="rec-city-input" class="block text-xs font-semibold opacity-75 mb-1">Mesto</label>
             <input id="rec-city-input" type="text" placeholder="napr. Bratislava" class="w-full px-3 py-2 rounded-xl border border-slate-300/80 bg-transparent text-xs sm:text-sm outline-none">
           </div>
-          <div>
+          <div class="sm:col-span-2 lg:col-span-2">
             <div class="flex items-center gap-1.5 mb-1" style="height:1rem;line-height:1rem">
               <label for="rec-video-input" class="block text-xs font-semibold opacity-75">Odkaz na video (YouTube)</label>
               <span class="tip-wrap relative flex items-center" style="height:1rem">
@@ -944,9 +948,9 @@
               </span>
             </div>
             <input id="rec-video-input" type="url" placeholder="https://youtube.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300/80 bg-transparent text-xs sm:text-sm outline-none">
-            <label class="mt-1.5 inline-flex items-center gap-2 text-xs"><span>Kto uvidí video:</span><select id="rec-video-vis" class="px-2 py-1 rounded-lg border text-xs "><option value="public">🌍 Všetci</option><option value="friends">👥 Len priatelia</option><option value="private">🔒 Len ja</option></select></label>
+            <label class="mt-1.5 flex items-center gap-2 text-xs whitespace-nowrap"><span>Kto uvidí video:</span><select id="rec-video-vis" class="px-2 py-1 rounded-lg border text-xs "><option value="public">🌍 Všetci</option><option value="friends">👥 Len priatelia</option><option value="private">🔒 Len ja</option></select></label>
           </div>
-          <div class="sm:col-span-2 lg:col-span-6 flex justify-end pt-1">
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
             <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
               + Uložiť výkon
             </button>
@@ -2038,6 +2042,24 @@
       let lastAuthUserId = null;
       let ownRole = 'user';
       let ownProfileRow = null;
+      // kalkulačka výkonu pre disciplíny v kg: opakovania × hmotnosť (pri drepoch a kľukoch predvyplnená vlastná váha)
+      function syncRecCalc() {
+        const box = document.getElementById('rec-calc'); if (!box) return;
+        const sp = getSportById((document.getElementById('rec-sport-select') || {}).value);
+        const on = !!sp && sp.unit === 'kg';
+        box.classList.toggle('hidden', !on);
+        if (!on) return;
+        const body = /drep|kľuk|klik|squat|push/i.test((sp.name || '') + ' ' + (sp.id || '')) || sp.id === 's_f6b5817d5a';
+        const kg = document.getElementById('rec-kg'), hint = document.getElementById('rec-calc-hint');
+        hint.textContent = body ? 'Výkon = počet opakovaní × tvoja telesná hmotnosť, napr. 40 drepov × 92 kg = 3680.' : 'Výkon = počet opakovaní × hmotnosť činky, napr. 30 × 40 kg = 1200.';
+        if (body && !kg.value && ownProfileRow && Number(ownProfileRow.weight_kg) > 0) kg.value = ownProfileRow.weight_kg;
+      }
+      document.addEventListener('input', e => {
+        if (!e.target || !['rec-reps', 'rec-kg'].includes(e.target.id)) return;
+        const r = Number(document.getElementById('rec-reps').value), k = Number(document.getElementById('rec-kg').value);
+        if (r > 0 && k > 0) document.getElementById('rec-value-input').value = Math.round(r * k * 10) / 10;
+      });
+      document.addEventListener('change', e => { if (e.target && e.target.id === 'rec-sport-select') { const kg = document.getElementById('rec-kg'); if (kg) kg.value = ''; syncRecCalc(); } });
       const defVideoVis = () => (ownProfileRow && ownProfileRow.video_default_visibility) || (ownProfileRow && ownProfileRow.video_default_public === false ? 'private' : 'public');
 
       function setAuthTab(which) {
@@ -4346,6 +4368,7 @@
         document.getElementById('profile-gender-pill').innerHTML = athlete.gender === 'Z' ? '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/></svg><span>Žena</span>' : '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M15 4h5v5"/></svg><span>Muž</span>';
         renderSocialLinks(athlete);
         { const rvp = document.getElementById('rec-video-vis'); if (rvp && !document.getElementById('rec-video-input').value) rvp.value = defVideoVis(); }
+        try { syncRecCalc(); } catch (e) {}
         document.getElementById('profile-celeb-pill').classList.toggle('hidden', !athlete.isCelebrity);
         document.getElementById('profile-celeb-pill').textContent = '⭐ Známa osobnosť' + (athlete.celebrityType && celebKindLabel(athlete.celebrityType) ? ' · ' + celebKindLabel(athlete.celebrityType) : '');
 
