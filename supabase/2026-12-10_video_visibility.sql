@@ -1,0 +1,2 @@
+-- Viditeľnosť videa: public / friends / private (records.video_visibility, profiles.video_default_visibility),
+-- get_record_videos pustí aj priateľov, notify_new_record pridáva has_video. Spustené cez MCP 2026-12-10.
