@@ -4890,7 +4890,7 @@
         document.getElementById('admin-sports-list').innerHTML = (db.allSports || db.sports).map(sp => `
           <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs ${sp.active === false ? 'opacity-60' : ''}">
             <div><strong>${escapeHtml(sp.name)}</strong> (${escapeHtml(sp.unit)})${sp.kind === 'cognitive' ? ' <span class="px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-700 font-semibold">🧠 test</span>' : ''}${sp.active === false ? ' <span class="px-1.5 py-0.5 rounded-md bg-slate-500/20 font-semibold">skrytá</span>' : ''}</div>
-            ${isSuper ? `<div class="flex gap-1.5"><button type="button" data-adm-act-sp="${escapeHtml(sp.id)}" data-flag="${sp.active === false ? '1' : '0'}" class="${btnBase}bg-slate-500/15">${sp.active === false ? 'Zobraziť' : 'Skryť'}</button><button type="button" data-adm-del-sp="${escapeHtml(sp.id)}" data-name="${escapeHtml(sp.name)}" class="${btnBase}bg-rose-500/15 text-rose-700">Odstrániť</button></div>` : ''}
+            ${isSuper ? `<div class="flex gap-1.5"><button type="button" data-adm-ren-sp="${escapeHtml(sp.id)}" data-name="${escapeHtml(sp.name)}" data-unit="${escapeHtml(sp.unit)}" class="${btnBase}bg-blue-500/15">Upraviť</button><button type="button" data-adm-act-sp="${escapeHtml(sp.id)}" data-flag="${sp.active === false ? '1' : '0'}" class="${btnBase}bg-slate-500/15">${sp.active === false ? 'Zobraziť' : 'Skryť'}</button><button type="button" data-adm-del-sp="${escapeHtml(sp.id)}" data-name="${escapeHtml(sp.name)}" class="${btnBase}bg-rose-500/15 text-rose-700">Odstrániť</button></div>` : ''}
           </div>`).join('');
 
         document.getElementById('admin-panel-requests').innerHTML = requests.length ? requests.map(r => `
@@ -5004,6 +5004,16 @@
               if (!confirm(`Naozaj zmazať športovca ${g('data-name')} aj s jeho výkonmi? Nedá sa to vrátiť.`)) return;
               await rpcOrThrow('admin_delete_athlete', { p_user: g('data-adm-del-ath') });
               showToast('Športovec bol zmazaný.');
+            } else if (btn.hasAttribute('data-adm-ren-sp')) {
+              const nm = prompt('Nový názov disciplíny:', g('data-name'));
+              if (nm === null) return;
+              const un = prompt('Jednotka (kg, m, s, bodov…):', g('data-unit'));
+              if (un === null) return;
+              const name = nm.trim(), unit = un.trim();
+              if (!name || !unit) { showToast('Názov aj jednotka musia byť vyplnené.'); return; }
+              const { error } = await sb.from('sports').update({ name, unit }).eq('id', g('data-adm-ren-sp'));
+              if (error) throw error;
+              showToast('Disciplína bola upravená. Ak je nová, napíš mi kvôli prekladom.');
             } else if (btn.hasAttribute('data-adm-act-sp')) {
               await rpcOrThrow('admin_set_sport_active', { p_id: g('data-adm-act-sp'), p_active: g('data-flag') === '1' });
               showToast(g('data-flag') === '1' ? 'Disciplína je znova viditeľná.' : 'Disciplína je skrytá, výsledky zostali.');
