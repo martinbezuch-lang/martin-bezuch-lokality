@@ -944,7 +944,7 @@
               </span>
             </div>
             <input id="rec-video-input" type="url" placeholder="https://youtube.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300/80 bg-transparent text-xs sm:text-sm outline-none">
-            <label class="mt-1.5 inline-flex items-center gap-2 text-xs cursor-pointer"><input id="rec-video-public" type="checkbox" checked> Zverejniť video (inak ho uvidíš len ty a admin)</label>
+            <label class="mt-1.5 inline-flex items-center gap-2 text-xs"><span>Kto uvidí video:</span><select id="rec-video-vis" class="px-2 py-1 rounded-lg border text-xs "><option value="public">🌍 Všetci</option><option value="friends">👥 Len priatelia</option><option value="private">🔒 Len ja</option></select></label>
           </div>
           <div class="sm:col-span-2 lg:col-span-6 flex justify-end pt-1">
             <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
@@ -1214,7 +1214,7 @@
           </div>
         </div>
         
-        <label class="flex items-start gap-2 text-xs cursor-pointer pt-1"><input id="edit-acc-video-default" type="checkbox" class="mt-0.5" checked><span><strong>Nové videá zverejňovať predvolene</strong><br><span class="opacity-70">Pri každom výsledku to môžeš zmeniť zvlášť. Skryté video uvidíš len ty a admin.</span></span></label>
+        <label class="flex items-center justify-between gap-3 text-xs pt-1"><span><strong>Kto predvolene uvidí moje nové videá</strong><br><span class="opacity-70">Pri každom výsledku to môžeš zmeniť zvlášť. Admin vidí všetko.</span></span><select id="edit-acc-video-default" class="px-2 py-1 rounded-lg border text-xs "><option value="public">🌍 Všetci</option><option value="friends">👥 Len priatelia</option><option value="private">🔒 Len ja</option></select></label>
         <div class="space-y-2 pt-1">
           <div class="text-xs font-semibold">Odkazy na tvoje siete (nepovinné, zobrazia sa v profile)</div>
           <input id="edit-soc-youtube" type="text" maxlength="300" placeholder="YouTube – odkaz na kanál" class="w-full px-3 py-2 rounded-xl border text-sm">
@@ -1274,7 +1274,7 @@
           <div>
             <label for="edit-rec-video" class="block text-xs font-semibold mb-1">Odkaz na video (YouTube)</label>
             <input id="edit-rec-video" type="url" placeholder="https://youtube.com/..." class="w-full px-3 py-2 rounded-xl border text-sm">
-            <label class="mt-1.5 inline-flex items-center gap-2 text-xs cursor-pointer"><input id="edit-rec-video-public" type="checkbox" checked> Video je verejné (sivé tlačidlo = skryté pred ostatnými)</label>
+            <label class="mt-1.5 inline-flex items-center gap-2 text-xs"><span>Kto uvidí video:</span><select id="edit-rec-video-vis" class="px-2 py-1 rounded-lg border text-xs "><option value="public">🌍 Všetci</option><option value="friends">👥 Len priatelia</option><option value="private">🔒 Len ja</option></select></label>
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -2011,7 +2011,7 @@
           rc.forEach(r => {
             const a = byId.get(r.user_id);
             if (a) a.records.push({ id: r.id, sportId: r.sport_id, value: Number(r.value), date: r.record_date,
-              country: r.country || '', city: r.city || '', videoUrl: (vmap.get(String(r.id)) || {}).video_url || '', videoPublic: (vmap.get(String(r.id)) || {}).video_public !== false, createdAt: r.created_at || '' });
+              country: r.country || '', city: r.city || '', videoUrl: (vmap.get(String(r.id)) || {}).video_url || '', videoPublic: (vmap.get(String(r.id)) || {}).video_public !== false, videoVis: (vmap.get(String(r.id)) || {}).video_visibility || ((vmap.get(String(r.id)) || {}).video_public === false ? 'private' : 'public'), createdAt: r.created_at || '' });
           });
           db = {
             allSports: sp.map(x => ({ id: x.id, name: x.name, unit: x.unit, lowerIsBetter: x.lower_is_better, accent: (window.DISC ? DISC.color(x) : x.accent), kind: x.kind || 'sport', hbTest: x.hb_test || '', active: x.active !== false })),
@@ -2038,6 +2038,7 @@
       let lastAuthUserId = null;
       let ownRole = 'user';
       let ownProfileRow = null;
+      const defVideoVis = () => (ownProfileRow && ownProfileRow.video_default_visibility) || (ownProfileRow && ownProfileRow.video_default_public === false ? 'private' : 'public');
 
       function setAuthTab(which) {
         const on = ['bg-blue-600', 'text-white'];
@@ -2647,7 +2648,8 @@
           const sp = getSportById(pl.sport_id);
           const icon = n.type === 'celebrity_record' ? '⭐' : '👥';
           const val = sp && pl.value !== undefined ? ` ${formatVal(Number(pl.value), sp.unit)}` : '';
-          return { icon, html: `<strong>${escapeHtml(name)}</strong> ${verb} nový výkon: ${escapeHtml(sp ? sp.name : '')}<strong>${escapeHtml(val)}</strong>`, actorId: actor ? actor.id : null };
+          const rec = actor ? (actor.records || []).find(r => String(r.id) === String(n.record_id)) : null;
+          return { icon, html: `<strong>${escapeHtml(name)}</strong> ${verb} nový výkon: ${escapeHtml(sp ? sp.name : '')}<strong>${escapeHtml(val)}</strong>`, actorId: actor ? actor.id : null, videoRec: rec && rec.videoUrl ? { url: rec.videoUrl, title: `${name} — ${sp ? sp.name : ''}` } : null };
         }
         if (n.type === 'invite_joined') {
           return { icon: '🎉', html: `<strong>${escapeHtml(name)}</strong> sa zaregistroval(a) cez tvoju pozvánku`, actorId: actor ? actor.id : null };
@@ -2700,7 +2702,9 @@
         panel.innerHTML = notifs.map(n => {
           const t = notifText(n);
           const unread = unreadIds.has(n.id);
-          const extra = t.followId
+          const extra = t.videoRec
+            ? `<span class="block mt-1.5"><button type="button" class="ch-btn ch-yes" data-n-video="${escapeHtml(String(n.id))}">▶ Pozri video</button></span>`
+            : t.followId
             ? `<span class="block mt-1.5"><button type="button" class="ch-btn ch-yes" data-n-follow="${escapeHtml(t.followId)}">👁 Sledovať</button></span>`
             : t.friendReqId
             ? `<span class="block mt-1.5"><button type="button" class="ch-btn ch-yes" data-fr-accept="${escapeHtml(t.friendReqId)}">Prijať</button> <button type="button" class="ch-btn ch-no" data-fr-decline="${escapeHtml(t.friendReqId)}">Odmietnuť</button></span>`
@@ -2711,6 +2715,7 @@
             <span class="notif-dot ${unread ? '' : 'read'}"></span>
             <span class="flex-1"><span class="block">${t.icon} ${t.html}</span><span class="block opacity-60 mt-0.5">${escapeHtml(timeAgo(n.created_at))}</span>${extra}</span></div>`;
         }).join('');
+        panel.querySelectorAll('[data-n-video]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const n = notifs.find(x => String(x.id) === b.getAttribute('data-n-video')); const t = n && notifText(n); if (t && t.videoRec) { panel.classList.add('hidden'); openVideoModal(t.videoRec.title, t.videoRec.url); } }));
         panel.querySelectorAll('[data-n-follow]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const t = db.athletes.find(x => String(x.id) === b.getAttribute('data-n-follow')); if (t) relAction('follow', t); }));
         panel.querySelectorAll('[data-fr-accept]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); respondFriend(b.getAttribute('data-fr-accept'), true); }));
         panel.querySelectorAll('[data-fr-decline]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); respondFriend(b.getAttribute('data-fr-decline'), false); }));
@@ -3628,7 +3633,7 @@
                 ${rowPct !== null ? `<span class="mobile-only px-1.5 py-0.5 rounded-md bg-slate-500/10 text-[11px] font-bold tabular-nums ${pctClass(rowPct)}" title="Percentil">${escapeHtml(rowPctText)}</span>` : ''}
                 ${isRecentBest ? '<span class="text-emerald-600 text-xs font-bold" title="Najlepší výkon z posledných 90 dní">▲</span>' : ''}
                 ${videoUrl
-                  ? `<button type="button" data-row-video="${escapeHtml(ath.id)}" title="${entry.bestRecord.videoPublic === false ? 'Video je skryté pred verejnosťou (vidíš ho len ty a admin)' : 'Prehrať video záznam'}" class="w-7 h-6 rounded-md ${entry.bestRecord.videoPublic === false ? 'bg-slate-500 hover:bg-slate-600' : 'bg-red-600 hover:bg-red-700'} text-white text-[11px] font-bold inline-flex items-center justify-center shadow-xs transition cursor-pointer">▶</button>`
+                  ? `<button type="button" data-row-video="${escapeHtml(ath.id)}" title="${entry.bestRecord.videoVis === 'friends' ? 'Video vidia len priatelia' : entry.bestRecord.videoPublic === false ? 'Video vidíš len ty a admin' : 'Video je verejné'}" class="w-7 h-6 rounded-md ${entry.bestRecord.videoPublic === false ? 'bg-slate-500 hover:bg-slate-600' : 'bg-red-600 hover:bg-red-700'} text-white text-[11px] font-bold inline-flex items-center justify-center shadow-xs transition cursor-pointer">▶</button>`
                   : ''}
               </div>
             </td>
@@ -4075,7 +4080,7 @@
         document.getElementById('edit-acc-birth-year').value = athlete.birthYear || '';
         document.getElementById('edit-acc-weight').value = athlete.weightKg ?? '';
         document.getElementById('edit-acc-height').value = athlete.heightCm ?? '';
-        document.getElementById('edit-acc-video-default').checked = !(ownProfileRow && ownProfileRow.video_default_public === false);
+        document.getElementById('edit-acc-video-default').value = defVideoVis();
         SOCIALS.forEach(x => { document.getElementById('edit-soc-' + x.key).value = athlete['social' + x.key[0].toUpperCase() + x.key.slice(1)] || ''; });
 
         const m = document.getElementById('edit-account-modal');
@@ -4103,7 +4108,7 @@
         document.getElementById('edit-rec-country').value = record.country || athlete.country || 'Slovensko';
         document.getElementById('edit-rec-city').value = record.city || '';
         document.getElementById('edit-rec-video').value = record.videoUrl || '';
-        document.getElementById('edit-rec-video-public').checked = record.videoPublic !== false;
+        document.getElementById('edit-rec-video-vis').value = record.videoVis || (record.videoPublic === false ? 'private' : 'public');
 
         const rdb = document.getElementById('req-del-rec-btn');
         if (rdb) {
@@ -4340,7 +4345,7 @@
         document.getElementById('profile-country-pill').textContent = `${getFlag(athlete.country)} ${athlete.country}`;
         document.getElementById('profile-gender-pill').innerHTML = athlete.gender === 'Z' ? '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/></svg><span>Žena</span>' : '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M15 4h5v5"/></svg><span>Muž</span>';
         renderSocialLinks(athlete);
-        { const rvp = document.getElementById('rec-video-public'); if (rvp && !document.getElementById('rec-video-input').value) rvp.checked = !(ownProfileRow && ownProfileRow.video_default_public === false); }
+        { const rvp = document.getElementById('rec-video-vis'); if (rvp && !document.getElementById('rec-video-input').value) rvp.value = defVideoVis(); }
         document.getElementById('profile-celeb-pill').classList.toggle('hidden', !athlete.isCelebrity);
         document.getElementById('profile-celeb-pill').textContent = '⭐ Známa osobnosť' + (athlete.celebrityType && celebKindLabel(athlete.celebrityType) ? ' · ' + celebKindLabel(athlete.celebrityType) : '');
 
@@ -4558,7 +4563,7 @@
             <td class="py-3 px-3.5 text-slate-500">${escapeHtml(rec.city || '—')}</td>
             <td class="py-3 px-3.5 text-center">
               ${rec.videoUrl
-                ? `<button type="button" data-play-rec="${escapeHtml(rec.id)}" title="${rec.videoPublic === false ? 'Video je skryté pred verejnosťou (vidíš ho len ty a admin)' : 'Video je verejné'}" class="w-8 h-6 rounded-md ${rec.videoPublic === false ? 'bg-slate-500 hover:bg-slate-600' : 'bg-[#dc2626] hover:bg-[#b91c1c]'} text-white text-[11px] font-bold inline-flex items-center justify-center shadow-2xs transition cursor-pointer">▶</button>`
+                ? `<button type="button" data-play-rec="${escapeHtml(rec.id)}" title="${rec.videoVis === 'friends' ? 'Video vidia len priatelia' : rec.videoPublic === false ? 'Video vidíš len ty a admin' : 'Video je verejné'}" class="w-8 h-6 rounded-md ${rec.videoPublic === false ? 'bg-slate-500 hover:bg-slate-600' : 'bg-[#dc2626] hover:bg-[#b91c1c]'} text-white text-[11px] font-bold inline-flex items-center justify-center shadow-2xs transition cursor-pointer">▶</button>`
                 : '<span class="text-slate-300">—</span>'}
             </td>
             ${isOwnProfile
@@ -5404,7 +5409,7 @@
             weight_kg: weightRaw !== '' ? Number(weightRaw) : null,
             height_cm: heightRaw !== '' ? Number(heightRaw) : null
           };
-          const vdef = { video_default_public: document.getElementById('edit-acc-video-default').checked };
+          const vdv = document.getElementById('edit-acc-video-default').value; const vdef = { video_default_visibility: vdv, video_default_public: vdv === 'public' };
           let { error } = await sb.from('profiles').update(Object.assign({}, baseUpd, soc, vdef)).eq('id', user.id);
           if (error && /video_default/.test(String(error.message || ''))) ({ error } = await sb.from('profiles').update(Object.assign({}, baseUpd, soc)).eq('id', user.id));
           if (error && /social_/.test(String(error.message || ''))) ({ error } = await sb.from('profiles').update(baseUpd).eq('id', user.id));
@@ -5451,7 +5456,9 @@
           if (date > todayIso()) { showToast('Dátum merania nemôže byť v budúcnosti.'); return; }
           if (videoUrl && (!/^https:\/\//i.test(videoUrl) || videoUrl.length > 300)) { showToast('Odkaz na video musí začínať https:// (max. 300 znakov).'); return; }
           const updBase = { sport_id: sportId, value, record_date: date, country, city, video_url: videoUrl };
-          let { error } = await sb.from('records').update(Object.assign({}, updBase, { video_public: document.getElementById('edit-rec-video-public').checked })).eq('id', recId).eq('user_id', user.id);
+          const evv = document.getElementById('edit-rec-video-vis').value;
+          let { error } = await sb.from('records').update(Object.assign({}, updBase, { video_visibility: evv, video_public: evv === 'public' })).eq('id', recId).eq('user_id', user.id);
+          if (error && /video_visibility/.test(String(error.message || ''))) ({ error } = await sb.from('records').update(Object.assign({}, updBase, { video_public: evv === 'public' })).eq('id', recId).eq('user_id', user.id));
           if (error && /video_public/.test(String(error.message || ''))) ({ error } = await sb.from('records').update(updBase).eq('id', recId).eq('user_id', user.id));
           if (error) { showToast('Uloženie zlyhalo: ' + error.message); return; }
           await reloadData();
@@ -5651,12 +5658,14 @@
           if (!date) { showToast('Zadaj dátum merania.'); return; }
           if (videoUrl && (!/^https:\/\//i.test(videoUrl) || videoUrl.length > 300)) { showToast('Odkaz na video musí začínať https:// (max. 300 znakov).'); return; }
           const insBase = { user_id: user.id, sport_id: sportId, value, record_date: date, country, city, video_url: videoUrl };
-          let { data: ins, error } = await sb.from('records').insert(Object.assign({}, insBase, { video_public: document.getElementById('rec-video-public').checked })).select('id').single();
+          const rvv = document.getElementById('rec-video-vis').value;
+          let { data: ins, error } = await sb.from('records').insert(Object.assign({}, insBase, { video_visibility: rvv, video_public: rvv === 'public' })).select('id').single();
+          if (error && /video_visibility/.test(String(error.message || ''))) ({ data: ins, error } = await sb.from('records').insert(Object.assign({}, insBase, { video_public: rvv === 'public' })).select('id').single());
           if (error && /video_public/.test(String(error.message || ''))) ({ data: ins, error } = await sb.from('records').insert(insBase).select('id').single());
           if (error) { showToast('Výkon sa nepodarilo uložiť: ' + error.message); return; }
           saveLastInsertedRecord(user.id, { id: ins.id, sportId, value, date, country, city, videoUrl });
           form.reset();
-          const rvp = document.getElementById('rec-video-public'); if (rvp) rvp.checked = !(ownProfileRow && ownProfileRow.video_default_public === false);
+          const rvp = document.getElementById('rec-video-vis'); if (rvp) rvp.value = defVideoVis();
           closeRecModal();
           await reloadData();
           refreshAllViews();
