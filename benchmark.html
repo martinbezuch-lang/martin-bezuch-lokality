@@ -792,7 +792,7 @@ const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createC
 // anonymná štatistika: náhodné ID prehliadača (spoločné s hlavnou stránkou), návšteva raz za deň a dokončené testy
 const VID=(()=>{let v=store.get('vid');if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);store.set('vid',v)}return v})();
 function logEv(kind,detail){try{if(sb&&VID)sb.rpc('hb_log',{p_visitor:VID,p_kind:kind,p_page:'tests',p_detail:detail||null,p_lang:lang}).then(()=>{},()=>{})}catch(e){}}
-logEv('visit');
+logEv('visit',(()=>{try{const r=document.referrer;if(!r)return 'direct';const h=new URL(r).hostname.replace(/^www\./,'');return h===location.hostname?null:h}catch(e){return null}})());
 let ME=null,SP={},remoteOk=false,cmpDev=null,runDev='mouse',authChecked=false;
 const gated=()=>!!sb&&!ME;
 const RS={

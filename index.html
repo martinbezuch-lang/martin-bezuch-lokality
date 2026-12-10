@@ -1910,7 +1910,7 @@
           return v;
         } catch (e) { return null; }
       })();
-      if (VISITOR_ID) { try { sb.rpc('hb_log', { p_visitor: VISITOR_ID, p_kind: 'visit', p_page: 'home', p_detail: null, p_lang: (navigator.language || '').slice(0, 8) }).then(() => {}, () => {}); } catch (e) {} }
+      if (VISITOR_ID) { try { sb.rpc('hb_log', { p_visitor: VISITOR_ID, p_kind: 'visit', p_page: 'home', p_detail: (function(){ try { var r = document.referrer; if (!r) return 'direct'; var h = new URL(r).hostname.replace(/^www\./, ''); return h === location.hostname ? null : h; } catch (e) { return null; } })(), p_lang: (navigator.language || '').slice(0, 8) }).then(() => {}, () => {}); } catch (e) {} }
 
       // ===== Admin: štatistiky a grafy =====
       function statsBarChart(title, rows, key, color, note) {
