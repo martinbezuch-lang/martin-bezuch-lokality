@@ -235,7 +235,8 @@ const flag=k=>{if(running)flags.add(k)};
 const gaps=ts=>ts.slice(1).map((t,i)=>t-ts[i]);
 const cv=xs=>{if(xs.length<2)return 1;const m=xs.reduce((a,b)=>a+b,0)/xs.length;const sd=Math.sqrt(xs.reduce((a,b)=>a+(b-m)**2,0)/xs.length);return m?sd/m:0};
 const away=()=>flag('blur');
-window.addEventListener('blur',away);
+// na mobile/tablete vie okno stratiť fokus aj kvôli klávesnici (návrhy, schránka) – pri písaní do poľa sa riadime len skrytím stránky
+window.addEventListener('blur',()=>{const ae=document.activeElement;let rd='';try{rd=runDev}catch(e){}if(rd==='touch'&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!document.hidden)return;away()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 // snímka obrazovky na počítači: PrintScreen, Win+Shift+S, Cmd+Shift+3/4/5 (mobil sa zistiť nedá)
 const shotKey=e=>{if(e.key==='PrintScreen'||e.code==='PrintScreen'||(e.metaKey&&e.shiftKey)||(e.key==='Shift'&&e.metaKey)||(e.key==='Meta'&&e.shiftKey))flag('shot')};
@@ -565,7 +566,9 @@ const CAT={reakcia:'rych',mierenie:'rych',klikanie:'rych',gonogo:'rych',ciara:'r
 // Jednotné farby a ikony s hlavnou stránkou (disciplines.js): farba = kategória, ikona = test
 TESTS.forEach(t=>{if(window.DISC){t.col=DISC.colorOfTest(t.id);t.ic=DISC.iconOfTest(t.id,30);t.icBig=DISC.iconOfTest(t.id,52)}else{t.col='var(--c-'+(CAT[t.id]||'post')+')';t.ic=t.icBig=t.g}});
 
-const fmt=(t,v)=>{const x=dec(v),u=L(t.u);return u.startsWith('/')||u.startsWith('-')?x+u:x+' '+u};
+const PLU={sk:{'slov':['slovo','slová'],'bodov':['bod','body'],'príkladov':['príklad','príklady'],'čísel':['číslo','čísla'],'číslic':['číslica','číslice']},cz:{'slov':['slovo','slova'],'bodů':['bod','body'],'příkladů':['příklad','příklady'],'čísel':['číslo','čísla'],'číslic':['číslice','číslice']}};
+const plu=(u,v)=>{const p=PLU[lang]&&PLU[lang][u];if(!p||!Number.isInteger(+v))return u;const n=Math.abs(+v);return n===1?p[0]:(n>=2&&n<=4?p[1]:u)};
+const fmt=(t,v)=>{const x=dec(v),u=plu(L(t.u),v);return u.startsWith('/')||u.startsWith('-')?x+u:x+' '+u};
 const first=t=>{const d=L(t.desc),s=d.split('. ')[0];return s===d?d:s+'.'};
 const getBest=()=>store.get('best')||{};
 
