@@ -571,8 +571,8 @@ const getBest=()=>store.get('best')||{};
 
 function fresh(){const o=document.getElementById('arena'),n=document.createElement('div');n.id='arena';n.className='arena';o.replaceWith(n);return n}
 
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-board]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-board]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')}},true);
 function home(){cleanup();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
  <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>

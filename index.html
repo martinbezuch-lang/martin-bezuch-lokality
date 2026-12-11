@@ -1656,8 +1656,11 @@
       let db = null;
       let isDarkMode = false;
       let selectedSportId = 'biceps_1m';
-      let selectedCountry = (() => { try { return localStorage.getItem('hb-country') || 'ALL'; } catch (e) { return 'ALL'; } })();
-      const SAVED_F = (() => { try { return JSON.parse(localStorage.getItem('hb-filters')) || {}; } catch (e) { return {}; } })();
+      let selectedCountry = /[?&]pct=(M|Z)(&|$)/.test(location.search || '') ? 'ALL' : (() => { try { return localStorage.getItem('hb-country') || 'ALL'; } catch (e) { return 'ALL'; } })();
+      // ?pct=M|Z: pohľad, z ktorého sa počíta percentil (pohlavie, celý svet, bez ďalších filtrov) – neprepíše uložené filtre
+      const PCT_VIEW = ((location.search || '').match(/[?&]pct=(M|Z)(&|$)/) || [])[1] || '';
+      const SAVED_F = PCT_VIEW ? { g: PCT_VIEW } : (() => { try { return JSON.parse(localStorage.getItem('hb-filters')) || {}; } catch (e) { return {}; } })();
+      let filtersTransient = PCT_VIEW ? JSON.stringify({ g: PCT_VIEW, fr: false, ce: false, w: '', y: '', ag: '', kg: false }) : '';
       let selectedGender = ['M', 'Z', 'ALL'].includes(SAVED_F.g) ? SAVED_F.g : 'M'; // 'M', 'Z' alebo 'ALL' (obe tlačidlá vypnuté = všetci)
       const genderOk = (a) => selectedGender === 'ALL' || a.gender === selectedGender;
       let onlyFriends = !!SAVED_F.fr;
@@ -3638,7 +3641,12 @@
       }
 
       function renderLeaderboard() {
-        try { localStorage.setItem('hb-filters', JSON.stringify({ g: selectedGender, fr: onlyFriends, ce: onlyCelebrities, w: selectedWeight, y: selectedYear, ag: selectedAgeGroup, kg: perKg })); } catch (e) {}
+        { const cur = JSON.stringify({ g: selectedGender, fr: onlyFriends, ce: onlyCelebrities, w: selectedWeight, y: selectedYear, ag: selectedAgeGroup, kg: perKg });
+          document.querySelectorAll('.gender-btn').forEach(b => {
+            const want = 'gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ' + (b.getAttribute('data-gender') === selectedGender ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-500/10 hover:bg-slate-500/20');
+            if (b.className !== want) b.className = want;
+          });
+          if (filtersTransient && cur === filtersTransient) { /* pohľad z percentilu – neukladať */ } else { filtersTransient = ''; try { localStorage.setItem('hb-filters', cur); } catch (e) {} } }
         const prev = leaderboardScope;
         leaderboardScope = true;
         try { renderLeaderboardInner(); } finally { leaderboardScope = prev; }
