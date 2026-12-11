@@ -3869,7 +3869,7 @@
             <td class="py-3 px-4 text-xs sm:text-sm font-semibold sm-col whitespace-nowrap" title="${escapeHtml(ath.country)}"><span class="text-base mr-1">${getFlag(ath.country)}</span>${escapeHtml(getIso3(ath.country))}</td>
             <td class="py-3 px-4">
               <div class="inline-flex items-center gap-2 whitespace-nowrap">
-                <span class="font-extrabold text-base text-blue-600 whitespace-nowrap">${escapeHtml(formatVal(entry.best, sport.unit))}</span>
+                <span class="font-extrabold text-base text-blue-600 whitespace-nowrap">${escapeHtml(formatVal(entry.best, String(sport.unit || '').replace(/\s*odchýlka$/, '')))}</span>
                 ${rowTops ? `<span class="text-xs opacity-70 tabular-nums" title="Pri rovnakom najlepšom výsledku rozhoduje 2., 3., 4. a 5. najlepší pokus">${rowTops.length ? '(' + escapeHtml(rowTops.map(x => String(x).replace('.', ',')).join(' · ')) + ')' : ''}</span>` : ''}
                 ${perKg && entry.metric !== entry.best ? `<span class="text-xs opacity-70 tabular-nums" title="Výkon na kg telesnej váhy">(${escapeHtml(entry.metric.toFixed(2).replace('.', ','))} /kg)</span>` : ''}
                 ${rowPct !== null ? `<span class="mobile-only px-1.5 py-0.5 rounded-md bg-slate-500/10 text-[11px] font-bold tabular-nums ${pctClass(rowPct)}" title="Percentil">${escapeHtml(rowPctText)}</span>` : ''}
