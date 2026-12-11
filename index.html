@@ -1179,7 +1179,7 @@
       <label class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-friends" type="checkbox" class="mt-1"><span><strong>Priatelia</strong><br><span class="text-xs opacity-70">keď priateľ pridá nový výkon</span></span></label>
       <label class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-freq" type="checkbox" class="mt-1"><span><strong>Žiadosti o priateľstvo</strong><br><span class="text-xs opacity-70">keď ťa niekto pridá ako priateľa alebo prijme tvoju žiadosť (sledovanie sa neoznamuje)</span></span></label>
       <label class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-celebnew" type="checkbox" class="mt-1"><span><strong>Nové známe osobnosti</strong><br><span class="text-xs opacity-70">keď sa na stránke objaví nová známa osobnosť, ktorú môžeš sledovať</span></span></label>
-      <label class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-comments" type="checkbox" class="mt-1"><span><strong>Komentáre</strong><br><span class="text-xs opacity-70">keď niekto okomentuje tvoj výkon alebo odpíše pod výkonom, ktorý komentuješ</span></span></label>
+      <label style="display:none" class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-comments" type="checkbox" class="mt-1"><span><strong>Komentáre</strong><br><span class="text-xs opacity-70">keď niekto okomentuje tvoj výkon alebo odpíše pod výkonom, ktorý komentuješ</span></span></label>
       <label class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-celebs" type="checkbox" class="mt-1"><span><strong>Známe osobnosti</strong><br><span class="text-xs opacity-70">keď známa osobnosť pridá nový výkon</span></span></label>
       <label class="flex items-start gap-3 text-sm cursor-pointer"><input id="np-challenges" type="checkbox" class="mt-1"><span><strong>Výzvy na súboj</strong><br><span class="text-xs opacity-70">keď ťa priateľ vyzve a keď sa súboj skončí</span></span></label>
       <label class="flex items-start gap-3 text-sm opacity-50"><input type="checkbox" disabled class="mt-1"><span><strong>Športové hry a udalosti</strong> <span class="text-[10px] font-bold">(pripravujeme)</span></span></label>
@@ -1519,7 +1519,7 @@
           <button data-admin-tab="celebs" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Celebrity</button>
           <button data-admin-tab="records" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Výsledky</button>
           <button data-admin-tab="feedback" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Správy</button>
-          <button data-admin-tab="comments" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">💬 Komentáre</button>
+          <button data-admin-tab="comments" type="button" style="display:none" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">💬 Komentáre</button>
           <button id="admin-super-tab-btn" data-admin-tab="super" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Roly a audit log</button>
         </div>
 
@@ -2336,9 +2336,11 @@
         renderLists();
       }
       // ===== Komentáre pod výsledkami =====
+      const COMMENTS_ON = false; // komentáre sú dočasne schované
       let commentCounts = new Map();
       let commentsState = { recordId: null, list: [] };
       async function loadCommentCounts() {
+        if (!COMMENTS_ON) return;
         try {
           const rows = await fetchAllRows('record_comments', 'created_at', 'record_id');
           const m = new Map();
@@ -2348,7 +2350,7 @@
         } catch (e) { /* tabuľka ešte nemusí existovať */ }
       }
       function commentBtnHtml(recId) {
-        if (!recId) return '';
+        if (!recId || !COMMENTS_ON) return '';
         const n = commentCounts.get(String(recId)) || 0;
         return `<button type="button" data-comments="${escapeHtml(String(recId))}" title="Komentáre" class="cm-btn${n ? ' has' : ''}">💬<span class="cm-n">${n ? n : ''}</span></button>`;
       }
@@ -2910,7 +2912,7 @@
         panel.innerHTML = notifs.map(n => {
           const t = notifText(n);
           const unread = unreadIds.has(n.id);
-          const extra = t.commentRec
+          const extra = (t.commentRec && COMMENTS_ON)
             ? `<span class="block mt-1.5"><button type="button" class="ch-btn ch-yes" data-n-comment="${escapeHtml(String(t.commentRec))}">💬 Odpovedať</button></span>`
             : t.videoRec
             ? `<span class="block mt-1.5"><button type="button" class="ch-btn ch-yes" data-n-video="${escapeHtml(String(n.id))}">▶ Pozri video</button></span>`
