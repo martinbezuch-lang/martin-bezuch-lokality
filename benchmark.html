@@ -77,7 +77,7 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:bal
 .chip{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-size:14px}
 .chip b{display:block;font:800 26px Inter}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
-.pctb{position:absolute;right:12px;bottom:12px;font:700 12px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(127,140,170,.12);color:var(--mut)}.pctb.top1{background:rgba(168,85,247,.24);border-color:rgba(168,85,247,.65);color:#c084fc}.pctb.top10{background:rgba(34,197,94,.2);border-color:rgba(34,197,94,.55);color:#4ade80}.pctb.top25{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.55);color:#fbbf24}
+.pctb[data-board]{cursor:pointer}.pctb{position:absolute;right:12px;bottom:12px;font:700 12px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(127,140,170,.12);color:var(--mut)}.pctb.top1{background:rgba(168,85,247,.24);border-color:rgba(168,85,247,.65);color:#c084fc}.pctb.top10{background:rgba(34,197,94,.2);border-color:rgba(34,197,94,.55);color:#4ade80}.pctb.top25{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.55);color:#fbbf24}
 .card{position:relative;display:flex;gap:14px;align-items:flex-start;text-decoration:none;background:var(--card);border-radius:16px;padding:16px;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}.card:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .glyph{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:19px}
@@ -571,10 +571,12 @@ const getBest=()=>store.get('best')||{};
 
 function fresh(){const o=document.getElementById('arena'),n=document.createElement('div');n.id='arena';n.className='arena';o.replaceWith(n);return n}
 
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-board]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)}},true);
 function home(){cleanup();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
- <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
- <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span></a>`;
+ <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
+ <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}">🏆</span>`:''}</a>`;
   if(!window.DISC)return `<div class="wrap grid">${VT.map(card).join('')}</div>`;
   return DISC.ORDER.map(c=>{const g=VT.filter(t=>DISC.catOfTest(t.id)===c);if(!g.length)return'';const col=DISC.CATS[c].color;
    return `<div class=wrap><h2 class=cath><span class=cati style="color:${col};background:${col}22">${DISC.svg(DISC.CATS[c].icon,18)}</span>${esc(DISC.label(c,lang))} <small>${g.length}</small></h2></div><div class="wrap grid">${g.map(card).join('')}</div>`}).join('')})()}
@@ -593,12 +595,14 @@ async function homePct(){if(!sb||!ME||!ME.gender)return;
    (r.data||[]).forEach(x=>{const s=Object.values(SP).find(z=>z.id===x.sport_id);if(!s)return;const low=!!s.lower_is_better,v=+x.value,b=(best[x.sport_id]=best[x.sport_id]||{}),o=b[x.user_id];if(o==null||(low?v<o:v>o))b[x.user_id]=v});
    PCT_CACHE={best,g}}
   const {best,g}=PCT_CACHE;
-  document.querySelectorAll('a.card[href^="#"]').forEach(c=>{const t=TESTS.find(x=>'#'+x.id===c.getAttribute('href'));const s=t&&sportOf(t);if(!s||c.querySelector('.pctb'))return;
+  document.querySelectorAll('a.card[href^="#"]').forEach(c=>{const t=TESTS.find(x=>'#'+x.id===c.getAttribute('href'));const s=t&&sportOf(t);if(!s)return;const chip=c.querySelector('.pctb');if(chip&&chip.dataset.done)return;
    const b=best[s.id]||{},mine=b[ME.id];if(mine==null)return;
+   {const lb=getBest()[t.id],em=c.querySelector('em');const better=lb==null||(s.lower_is_better?mine<lb:mine>lb);if(em&&better)em.textContent=tx('best')+': '+fmt(t,mine)}
    let worse=0,eq=0,n=0;Object.entries(b).forEach(([u,v])=>{if(g.get(u)!==ME.gender)return;n++;if(v===mine)eq++;else if(s.lower_is_better?v>mine:v<mine)worse++});
    if(!n)return;const pct=Math.min(99.9,(worse+eq/2)/n*100);
    const cls=pct>=99?'top1':pct>=90?'top10':pct>=75?'top25':'';
-   const e=document.createElement('span');e.className='pctb '+cls;e.title='Percentil';e.textContent=pct.toFixed(1);c.appendChild(e)})}
+   if(chip){chip.className='pctb '+cls;chip.textContent='🏆 '+pct.toFixed(1);chip.dataset.done='1'}else{const e=document.createElement('span');e.className='pctb '+cls;e.title='Percentil';e.textContent=pct.toFixed(1);c.appendChild(e)}});
+  {const cards=[...document.querySelectorAll('a.card[href^="#"] em')],ch=document.querySelector('.stats .chip b');if(ch&&cards.length)ch.textContent=cards.filter(x=>x.textContent!==tx('none')).length+'/'+cards.length}}
  catch(e){}}
 
 const REF={
