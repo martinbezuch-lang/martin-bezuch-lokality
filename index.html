@@ -1637,7 +1637,7 @@
       let db = null;
       let isDarkMode = false;
       let selectedSportId = 'biceps_1m';
-      let selectedCountry = 'Slovensko';
+      let selectedCountry = (() => { try { return localStorage.getItem('hb-country') || 'ALL'; } catch (e) { return 'ALL'; } })();
       let selectedGender = 'M'; // 'M', 'Z' alebo 'ALL' (obe tlačidlá vypnuté = všetci)
       const genderOk = (a) => selectedGender === 'ALL' || a.gender === selectedGender;
       let onlyFriends = false;
@@ -3046,8 +3046,8 @@
           new Set(db.athletes.map(a => a.country).filter(Boolean))
         ).sort((a, b) => a.localeCompare(b, 'sk'));
 
-        if (selectedCountry !== 'ALL' && !countriesWithAthletes.includes(selectedCountry)) {
-          selectedCountry = countriesWithAthletes.includes('Slovensko') ? 'Slovensko' : 'ALL';
+        if (selectedCountry !== 'ALL' && db.athletes.length && !countriesWithAthletes.includes(selectedCountry)) {
+          selectedCountry = 'ALL';
         }
 
         const worldCount = matchingAthletes.length;
@@ -3080,6 +3080,7 @@
           } else { btn.textContent = item.label; }
           btn.addEventListener('click', () => {
             selectedCountry = item.code;
+            try { localStorage.setItem('hb-country', item.code); } catch (e) {}
             currentPage = 1;
             renderCountryTabs();
             renderLeaderboard();
@@ -3310,7 +3311,7 @@
 
       function resetLeaderboardFilters() {
         onlyFriends = false; onlyCelebrities = false; selectedAgeAtRecord = null; selectedAgeGroup = ''; perKg = false;
-        searchQuery = ''; selectedWeight = ''; selectedYear = ''; selectedCountry = db.athletes.some(x => x.country === 'Slovensko') ? 'Slovensko' : 'ALL'; currentPage = 1;
+        searchQuery = ''; selectedWeight = ''; selectedYear = ''; selectedCountry = 'ALL'; try { localStorage.setItem('hb-country', 'ALL'); } catch (e) {} currentPage = 1;
         const base = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-slate-500/10 hover:bg-slate-500/20 border-slate-500/20';
         const si = document.getElementById('search-input'); if (si) si.value = '';
         const w = document.getElementById('weight-filter'); if (w) w.value = '';
@@ -5866,7 +5867,6 @@
               });
               pickFrom(db.sports.filter(sp => sp.kind === 'cognitive' && hbLangOk(sp)));
               if (bestN <= 0) { best = null; bestN = -1; pickFrom(db.sports); }
-              if (db.athletes.some(x => x.country === 'Slovensko')) selectedCountry = 'Slovensko';
               if (best && bestN > 0) {
                 selectedSportId = best.id;
                 const hs = document.getElementById('header-sport-select'); if (hs) hs.value = best.id;
