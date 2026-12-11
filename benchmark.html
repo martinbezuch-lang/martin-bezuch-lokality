@@ -576,7 +576,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.targ
 function home(){cleanup();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
  <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
- <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}">🏆</span>`:''}</a>`;
+ <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}" hidden></span>`:''}</a>`;
   if(!window.DISC)return `<div class="wrap grid">${VT.map(card).join('')}</div>`;
   return DISC.ORDER.map(c=>{const g=VT.filter(t=>DISC.catOfTest(t.id)===c);if(!g.length)return'';const col=DISC.CATS[c].color;
    return `<div class=wrap><h2 class=cath><span class=cati style="color:${col};background:${col}22">${DISC.svg(DISC.CATS[c].icon,18)}</span>${esc(DISC.label(c,lang))} <small>${g.length}</small></h2></div><div class="wrap grid">${g.map(card).join('')}</div>`}).join('')})()}
@@ -601,7 +601,7 @@ async function homePct(){if(!sb||!ME||!ME.gender)return;
    let worse=0,eq=0,n=0;Object.entries(b).forEach(([u,v])=>{if(g.get(u)!==ME.gender)return;n++;if(v===mine)eq++;else if(s.lower_is_better?v>mine:v<mine)worse++});
    if(!n)return;const pct=Math.min(99.9,(worse+eq/2)/n*100);
    const cls=pct>=99?'top1':pct>=90?'top10':pct>=75?'top25':'';
-   if(chip){chip.className='pctb '+cls;chip.textContent='🏆 '+pct.toFixed(1);chip.dataset.done='1'}else{const e=document.createElement('span');e.className='pctb '+cls;e.title='Percentil';e.textContent=pct.toFixed(1);c.appendChild(e)}});
+   if(chip){chip.className='pctb '+cls;chip.textContent=pct.toFixed(1);chip.hidden=false;chip.dataset.done='1'}else{const e=document.createElement('span');e.className='pctb '+cls;e.title='Percentil';e.textContent=pct.toFixed(1);c.appendChild(e)}});
   {const cards=[...document.querySelectorAll('a.card[href^="#"] em')],ch=document.querySelector('.stats .chip b');if(ch&&cards.length)ch.textContent=cards.filter(x=>x.textContent!==tx('none')).length+'/'+cards.length}}
  catch(e){}}
 
