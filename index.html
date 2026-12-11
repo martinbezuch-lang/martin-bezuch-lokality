@@ -2816,7 +2816,7 @@
         const V = sp && pl.value !== undefined && pl.value !== null ? ` <strong>${escapeHtml(formatVal(Number(pl.value), sp.unit))}</strong>` : '';
         const f = (tpl, x) => { x = x || {}; return tpl.split('{n}').join(N).split('{s}').join(S).split('{v}').join(V).split('{d}').join(x.d || '').split('{r}').join(x.r || '').split('{k}').join(x.k || ''); };
         switch (n.type) {
-          case 'friend_record': case 'celebrity_record': { const m = skHtml.match(/ <span class="pr-badge[\s\S]*$/); return f(L.rec) + (m ? m[0] : ''); }
+          case 'friend_record': case 'celebrity_record': return f(L.rec);
           case 'invite_joined': return f(L.inv);
           case 'friend_request': return f(L.freq);
           case 'friend_accepted': return f(L.facc);
@@ -2847,12 +2847,16 @@
           const val = sp && pl.value !== undefined ? ` ${formatVal(Number(pl.value), sp.unit)}` : '';
           const rec = actor ? (actor.records || []).find(r => String(r.id) === String(n.record_id)) : null;
           let prTag = '';
-          if (rec && sp) {
-            const key = r => (r.createdAt || r.date || '') + '|' + r.id;
-            const prior = actor.records.filter(r => r.sportId === rec.sportId && r.id !== rec.id && key(r) < key(rec));
-            if (prior.length && prior.every(r => sp.lowerIsBetter ? rec.value < r.value : rec.value > r.value)) prTag = ' <span class="pr-badge pr-best">🏆 <span>nový osobný rekord</span></span>';
+          const nv = Number(pl.value);
+          if (sp && actor && !Number.isNaN(nv)) {
+            const tN = String(n.created_at || '');
+            const prior = actor.records.filter(r => r.sportId === pl.sport_id && String(r.id) !== String(n.record_id) && String(r.createdAt || '') < tN).map(r => r.value);
+            notifs.forEach(x => {
+              if ((x.type === 'friend_record' || x.type === 'celebrity_record') && String(x.actor_id) === String(n.actor_id) && x.payload && x.payload.sport_id === pl.sport_id && String(x.record_id) !== String(n.record_id) && String(x.created_at || '') < tN) prior.push(Number(x.payload.value));
+            });
+            if (prior.length && prior.every(v => sp.lowerIsBetter ? nv < v : nv > v)) prTag = '<span class="pr-badge pr-best">🏆 <span>nový osobný rekord</span></span>';
           }
-          return { icon, html: `<strong>${escapeHtml(name)}</strong> ${verb} nový výkon: ${escapeHtml(sp ? sp.name : '')}<strong>${escapeHtml(val)}</strong>${prTag}`, actorId: actor ? actor.id : null, videoRec: rec && rec.videoUrl ? { url: rec.videoUrl, title: `${name} — ${sp ? sp.name : ''}` } : null };
+          return { icon, badge: prTag, html: `<strong>${escapeHtml(name)}</strong> ${verb} nový výkon: ${escapeHtml(sp ? sp.name : '')}<strong>${escapeHtml(val)}</strong>`, actorId: actor ? actor.id : null, videoRec: rec && rec.videoUrl ? { url: rec.videoUrl, title: `${name} — ${sp ? sp.name : ''}` } : null };
         }
         if (n.type === 'comment') {
           const sp = getSportById(pl.sport_id);
@@ -2925,7 +2929,7 @@
             : (t.note ? `<span class="block mt-0.5 font-semibold opacity-80">${escapeHtml(t.note)}</span>` : '');
           return `<div role="button" tabindex="0" class="notif-item ${unread ? 'unread' : ''}" data-notif-actor="${escapeHtml(String(t.actorId || ''))}">
             <span class="notif-dot ${unread ? '' : 'read'}"></span>
-            <span class="flex-1"><span class="block">${t.icon} ${t.html}</span><span class="block opacity-60 mt-0.5">${escapeHtml(timeAgo(n.created_at))}</span>${extra}</span></div>`;
+            <span class="flex-1"><span class="block">${t.icon} ${t.html}</span><span class="block mt-0.5"><span class="opacity-60">${escapeHtml(timeAgo(n.created_at))}</span>${t.badge ? ' ' + t.badge : ''}</span>${extra}</span></div>`;
         }).join('');
         panel.querySelectorAll('[data-n-video]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const n = notifs.find(x => String(x.id) === b.getAttribute('data-n-video')); const t = n && notifText(n); if (t && t.videoRec) { panel.classList.add('hidden'); openVideoModal(t.videoRec.title, t.videoRec.url); } }));
         panel.querySelectorAll('[data-n-comment]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.add('hidden'); openComments(b.getAttribute('data-n-comment')); }));
