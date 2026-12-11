@@ -1657,14 +1657,15 @@
       let isDarkMode = false;
       let selectedSportId = 'biceps_1m';
       let selectedCountry = (() => { try { return localStorage.getItem('hb-country') || 'ALL'; } catch (e) { return 'ALL'; } })();
-      let selectedGender = 'M'; // 'M', 'Z' alebo 'ALL' (obe tlačidlá vypnuté = všetci)
+      const SAVED_F = (() => { try { return JSON.parse(localStorage.getItem('hb-filters')) || {}; } catch (e) { return {}; } })();
+      let selectedGender = ['M', 'Z', 'ALL'].includes(SAVED_F.g) ? SAVED_F.g : 'M'; // 'M', 'Z' alebo 'ALL' (obe tlačidlá vypnuté = všetci)
       const genderOk = (a) => selectedGender === 'ALL' || a.gender === selectedGender;
-      let onlyFriends = false;
-      let onlyCelebrities = false;
-      let selectedWeight = '';
-      let selectedYear = '';
-      let selectedAgeGroup = '';
-      let perKg = false;
+      let onlyFriends = !!SAVED_F.fr;
+      let onlyCelebrities = !!SAVED_F.ce;
+      let selectedWeight = typeof SAVED_F.w === 'string' ? SAVED_F.w : '';
+      let selectedYear = typeof SAVED_F.y === 'string' ? SAVED_F.y : '';
+      let selectedAgeGroup = typeof SAVED_F.ag === 'string' ? SAVED_F.ag : '';
+      let perKg = !!SAVED_F.kg;
       let defaultsApplied = false;
       let recCountryInit = false;
       let leaderboardScope = false;
@@ -3328,6 +3329,7 @@
         }
         const c = document.getElementById('clear-extra-filters-btn'); if (c) c.classList.toggle('hidden', n === 0);
         const ag = document.getElementById('age-group-filter'); if (ag) ag.value = selectedAgeGroup;
+        const wf = document.getElementById('weight-filter'); if (wf && wf.value !== selectedWeight) wf.value = selectedWeight;
         const pk = document.getElementById('perkg-btn');
         if (pk) {
           const sp = getSportById(selectedSportId);
@@ -3636,6 +3638,7 @@
       }
 
       function renderLeaderboard() {
+        try { localStorage.setItem('hb-filters', JSON.stringify({ g: selectedGender, fr: onlyFriends, ce: onlyCelebrities, w: selectedWeight, y: selectedYear, ag: selectedAgeGroup, kg: perKg })); } catch (e) {}
         const prev = leaderboardScope;
         leaderboardScope = true;
         try { renderLeaderboardInner(); } finally { leaderboardScope = prev; }
