@@ -1519,6 +1519,7 @@
           <button data-admin-tab="celebs" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Celebrity</button>
           <button data-admin-tab="records" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Výsledky</button>
           <button data-admin-tab="feedback" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Správy</button>
+          <button data-admin-tab="invites" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">➕ Pozvať hráča</button>
           <button data-admin-tab="comments" type="button" style="display:none" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">💬 Komentáre</button>
           <button id="admin-super-tab-btn" data-admin-tab="super" type="button" class="admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-500/10">Roly a audit log</button>
         </div>
@@ -1553,6 +1554,7 @@
         <div id="admin-panel-celebs" class="hidden space-y-2 max-h-96 overflow-y-auto"></div>
         <div id="admin-panel-feedback" class="hidden space-y-2 max-h-96 overflow-y-auto"></div>
         <div id="admin-panel-comments" class="hidden space-y-2"></div>
+        <div id="admin-panel-invites" class="hidden space-y-3"></div>
         <div id="admin-panel-records" class="hidden space-y-2">
           <div class="flex items-center gap-2 flex-wrap text-xs">
             <select id="adm-rec-sport" class="px-2.5 py-1.5 rounded-lg border text-xs"></select>
@@ -2203,7 +2205,10 @@
         ownRole = 'user';
         if (authUser) {
           const { data: p, error } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
-          if (error || !p) {
+          if (!error && !p && authUser.is_anonymous) {
+            // anonymné prihlásenie bez prevzatej pozvánky – správať sa ako neprihlásený
+            authUser = null; lastAuthUserId = null;
+          } else if (error || !p) {
             showToast('Profil sa nepodarilo načítať. Skús obnoviť stránku.');
           } else {
             ownRole = p.role;
@@ -2214,6 +2219,7 @@
             } else {
               ownProfileRow = p;
               await reloadData();
+              if (authUser.is_anonymous) showAnonSaveBar();
               handleInvite();
               submitPendingHb();
             }
@@ -3039,7 +3045,18 @@
         return true;
       }
 
+      function showAnonSaveBar() {
+        if (document.getElementById('anon-save-bar')) return;
+        try { if (Date.now() - (+localStorage.getItem('hb-anon-later') || 0) < 3 * 864e5) return; } catch (e) {}
+        const d = document.createElement('div');
+        d.id = 'anon-save-bar';
+        d.className = 'fixed left-3 right-3 bottom-3 z-40 flex items-center gap-2 flex-wrap p-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-2xl';
+        d.innerHTML = '<span class="flex-1 min-w-[180px]">💾 Ulož si účet, aby si o výsledky neprišiel.</span><a href="benchmark.html?ulozit=1" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold">Uložiť účet</a><button type="button" aria-label="Neskôr" class="px-2 opacity-70 cursor-pointer">✕</button>';
+        d.querySelector('button').addEventListener('click', () => { try { localStorage.setItem('hb-anon-later', String(Date.now())); } catch (e) {} d.remove(); });
+        document.body.appendChild(d);
+      }
       async function doLogout() {
+        if (authUser && authUser.is_anonymous && !confirm('Účet nemáš uložený cez e-mail. Po odhlásení k nemu a k svojim výsledkom už nebudeš mať prístup. Odhlásiť aj tak?')) return;
         await sb.auth.signOut();
         showToast('Bol si odhlásený.');
       }
@@ -5010,6 +5027,79 @@
         if (!b) { b = document.createElement('span'); b.className = 'adm-badge'; el.appendChild(b); }
         b.textContent = n > 99 ? '99+' : String(n);
       }
+      function inviteUrl(token) {
+        const base = /^https?:/.test(location.origin) ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://porovnajsa.sk/';
+        return base + 'benchmark.html?pozvanka=' + encodeURIComponent(token);
+      }
+      let qrLibP = null;
+      const loadQrLib = () => qrLibP || (qrLibP = new Promise((res, rej) => { if (window.qrcode) return res(); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = res; sc.onerror = () => { qrLibP = null; rej(); }; document.head.appendChild(sc); }));
+      async function showInviteResult(box, token, name) {
+        const url = inviteUrl(token);
+        box.innerHTML = `<div class="p-3 rounded-xl border border-emerald-400 bg-emerald-500/10 space-y-2 text-xs">
+          <div class="font-bold text-sm">✅ Pozvánka pre ${escapeHtml(name)} je pripravená</div>
+          <div data-no-tr class="break-all p-2 rounded-lg bg-slate-500/10 select-all">${escapeHtml(url)}</div>
+          <div class="flex gap-2 flex-wrap">
+            <button type="button" id="inv-share" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold cursor-pointer">${navigator.share ? '📤 Poslať' : '📋 Kopírovať odkaz'}</button>
+            <button type="button" id="inv-copy" class="px-3 py-1.5 rounded-lg bg-slate-500/15 font-bold cursor-pointer">📋 Kopírovať</button>
+          </div>
+          <div id="inv-qr" class="w-48 h-48 bg-white rounded-lg p-1"></div>
+          <div class="opacity-70">Po otvorení odkazu odsúhlasí zverejnenie mena a výsledkov a je prihlásený/á. Testy sa mu/jej budú ukladať do rebríčkov.</div>
+        </div>`;
+        const copy = async () => { try { await navigator.clipboard.writeText(url); showToast('Odkaz skopírovaný.'); } catch (e) { showToast(url); } };
+        box.querySelector('#inv-copy').addEventListener('click', copy);
+        box.querySelector('#inv-share').addEventListener('click', async () => {
+          if (navigator.share) { try { await navigator.share({ title: 'Porovnaj sa', text: 'Otestuj sa na Porovnaj sa – tvoje výsledky sa uložia do rebríčkov:', url }); } catch (e) {} } else copy();
+        });
+        try { await loadQrLib(); const q = window.qrcode(0, 'M'); q.addData(url); q.make(); box.querySelector('#inv-qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { box.querySelector('#inv-qr').remove(); }
+      }
+      async function renderAdminInvites() {
+        const box = document.getElementById('admin-panel-invites'); if (!box) return;
+        const countryOpts = (document.getElementById('edit-acc-country') || {}).innerHTML || '';
+        const inp = 'w-full px-3 py-2 rounded-xl border border-slate-300/80 bg-transparent text-base outline-none focus:border-blue-500';
+        box.innerHTML = `<p class="text-xs opacity-70">Vytvor kamarátovi profil vopred a pošli mu odkaz alebo QR kód. Po otvorení odsúhlasí zverejnenie a jeho testy sa budú ukladať do rebríčkov. Údaje si potom môže zmeniť sám.</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1"><span class="font-semibold">Meno</span><input id="inv-first" class="${inp}" maxlength="30" autocomplete="off"></label>
+            <label class="space-y-1"><span class="font-semibold">Priezvisko</span><input id="inv-last" class="${inp}" maxlength="30" autocomplete="off"></label>
+            <label class="space-y-1"><span class="font-semibold">Pohlavie</span><select id="inv-gender" class="${inp}"><option value="M">Muž</option><option value="Z">Žena</option></select></label>
+            <label class="space-y-1"><span class="font-semibold">Krajina</span><select id="inv-country" class="${inp}">${countryOpts}</select></label>
+            <label class="space-y-1"><span class="font-semibold">Rok narodenia</span><input id="inv-by" type="number" inputmode="numeric" min="1900" max="2100" class="${inp}" placeholder="napr. 1990"></label>
+            <label class="space-y-1"><span class="font-semibold">Výška (cm)</span><input id="inv-h" type="number" inputmode="numeric" min="80" max="260" class="${inp}" placeholder="nepovinné"></label>
+            <label class="space-y-1"><span class="font-semibold">Váha (kg)</span><input id="inv-w" type="number" inputmode="decimal" min="20" max="400" class="${inp}" placeholder="nepovinné"></label>
+          </div>
+          <button type="button" id="inv-create" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm cursor-pointer">Vytvoriť pozvánku</button>
+          <div id="inv-result"></div>
+          <div class="pt-2"><div class="font-bold text-sm mb-1">Vytvorené pozvánky</div><div id="inv-list" class="space-y-1.5 text-xs"><span class="opacity-60">Načítavam…</span></div></div>`;
+        const cs = box.querySelector('#inv-country'); if (cs) cs.value = 'Slovensko';
+        box.querySelector('#inv-create').addEventListener('click', async () => {
+          const first = box.querySelector('#inv-first').value.trim(), last = box.querySelector('#inv-last').value.trim();
+          const name = (first + ' ' + last).trim();
+          if (first.length < 1 || last.length < 1 || name.length < 3) { showToast('Vyplň meno aj priezvisko.'); return; }
+          const num = id => { const v = box.querySelector(id).value.trim(); return v === '' ? null : Number(String(v).replace(',', '.')); };
+          const row = { display_name: name.slice(0, 60), gender: box.querySelector('#inv-gender').value, country: cs ? cs.value : null,
+            birth_year: num('#inv-by'), height_cm: num('#inv-h'), weight_kg: num('#inv-w'), created_by: currentUserId };
+          const { data, error } = await sb.from('pre_invites').insert(row).select('token').single();
+          if (error || !data) { showToast('Pozvánku sa nepodarilo vytvoriť' + (error ? ': ' + error.message : '.')); return; }
+          ['#inv-first', '#inv-last', '#inv-by', '#inv-h', '#inv-w'].forEach(id => { box.querySelector(id).value = ''; });
+          await showInviteResult(box.querySelector('#inv-result'), data.token, name);
+          loadInviteList();
+        });
+        loadInviteList();
+      }
+      async function loadInviteList() {
+        const list = document.getElementById('inv-list'); if (!list) return;
+        const { data, error } = await sb.from('pre_invites').select('token,display_name,created_at,claimed_at').order('created_at', { ascending: false }).limit(50);
+        if (error) { list.innerHTML = '<span class="opacity-60">Pozvánky sa nepodarilo načítať.</span>'; return; }
+        if (!data || !data.length) { list.innerHTML = '<span class="opacity-60">Zatiaľ žiadne.</span>'; return; }
+        list.innerHTML = data.map(r => `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-500/10">
+          <span><strong>${escapeHtml(r.display_name)}</strong> · ${r.claimed_at ? '<span class="text-emerald-600 font-semibold">prijatá</span>' : '<span class="opacity-70">čaká</span>'}</span>
+          <span class="flex gap-1.5">${r.claimed_at ? '' : `<button type="button" data-inv-show="${escapeHtml(r.token)}" data-inv-name="${escapeHtml(r.display_name)}" class="px-2 py-1 rounded-lg bg-blue-600/15 font-semibold cursor-pointer">Odkaz / QR</button><button type="button" data-inv-del="${escapeHtml(r.token)}" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-700 font-semibold cursor-pointer">Zmazať</button>`}</span></div>`).join('');
+        list.querySelectorAll('[data-inv-show]').forEach(b => b.addEventListener('click', () => { const res = document.getElementById('inv-result'); showInviteResult(res, b.getAttribute('data-inv-show'), b.getAttribute('data-inv-name')); res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
+        list.querySelectorAll('[data-inv-del]').forEach(b => b.addEventListener('click', async () => {
+          if (!window.confirm('Zmazať nepoužitú pozvánku?')) return;
+          const { error } = await sb.from('pre_invites').delete().eq('token', b.getAttribute('data-inv-del'));
+          if (error) showToast('Nepodarilo sa zmazať.'); else loadInviteList();
+        }));
+      }
       async function renderAdminComments() {
         const box = document.getElementById('admin-panel-comments'); if (!box) return;
         box.innerHTML = '<p class="text-xs opacity-70">Načítavam…</p>';
@@ -5086,12 +5176,13 @@
         const isSuper = currentAdmin.role === 'superadmin';
         info.textContent = `Prihlásený ako ${currentAdmin.name} (rola: ${roleLabel(currentAdmin.role)})`;
         superTab.classList.toggle('hidden', !isSuper);
-        if (!isSuper && activeAdminTab === 'super') activeAdminTab = 'athletes';
+        if (!isSuper && (activeAdminTab === 'super' || activeAdminTab === 'invites')) activeAdminTab = 'athletes';
+        { const it = document.querySelector('[data-admin-tab="invites"]'); if (it) it.style.display = isSuper ? '' : 'none'; }
         document.querySelectorAll('.admin-tab-btn').forEach(b => {
           const active = b.getAttribute('data-admin-tab') === activeAdminTab;
           b.className = 'admin-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ' + (active ? 'bg-blue-600 text-white' : 'bg-slate-500/10');
         });
-        ['stats', 'athletes', 'sports', 'requests', 'celebs', 'feedback', 'records', 'comments', 'super'].forEach(tab => {
+        ['stats', 'athletes', 'sports', 'requests', 'celebs', 'feedback', 'records', 'comments', 'invites', 'super'].forEach(tab => {
           const panel = document.getElementById(`admin-panel-${tab}`);
           if (panel) panel.classList.toggle('hidden', activeAdminTab !== tab);
         });
@@ -5159,6 +5250,7 @@
 
         renderAdminRecords();
         if (activeAdminTab === 'comments') renderAdminComments();
+        if (activeAdminTab === 'invites') renderAdminInvites();
 
         document.querySelectorAll('[data-adm-hist]').forEach(b => b.addEventListener('click', () => openHistory(b.getAttribute('data-adm-hist'))));
 
