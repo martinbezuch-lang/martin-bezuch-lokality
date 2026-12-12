@@ -4637,8 +4637,9 @@
           const shown = profileOnlyPb ? onlyImprovements(list) : list;
           return shown.length < 2 ? '<div class="text-xs opacity-70 py-6">Na graf sú potrebné aspoň 2 merania.</div>' : progressSvg(shown, sport);
         };
+        box.style.maxWidth = groups.length === 2 ? '1240px' : '';
         if (groups.length === 2) {
-          box.innerHTML = title + `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${groups.map(g => {
+          box.innerHTML = title + `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">${groups.map(g => {
             const vals = g.pts.map(r => r.value); const bv = sport.lowerIsBetter ? Math.min(...vals) : Math.max(...vals);
             return `<div><div class="text-xs font-bold mb-1"><span>${g.lbl}</span> <span class="opacity-60 font-semibold">· rekord ${escapeHtml(formatVal(bv, sport.unit))} · ${g.pts.length}×</span></div>${one(g.pts)}</div>`;
           }).join('')}</div>` + note;
