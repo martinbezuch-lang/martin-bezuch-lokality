@@ -5223,7 +5223,7 @@
           : 'Zatiaľ sa nikto nezaregistroval cez pozvánku.';
         document.getElementById('admin-athletes-list').innerHTML = profiles.length ? profiles.map(p => `
           <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs">
-            <div><strong>${escapeHtml(p.display_name)}</strong> · ${getFlag(p.country)} ${escapeHtml(p.country || '—')} ${p.is_celebrity ? '⭐' : ''}
+            <div><button type="button" data-adm-prof="${escapeHtml(p.id)}" class="font-bold underline decoration-dotted underline-offset-2 hover:text-blue-600 cursor-pointer text-left">${escapeHtml(p.display_name)}</button> · ${getFlag(p.country)} ${escapeHtml(p.country || '—')} ${p.is_celebrity ? '⭐' : ''}
               ${p.role !== 'user' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 font-semibold">${escapeHtml(roleLabel(p.role))}</span>` : ''}
               ${p.consent_at ? '' : '<span class="ml-1 opacity-60">(profil nedokončený)</span>'}
               <button type="button" data-adm-hist="${escapeHtml(p.id)}" class="ml-1 px-1.5 py-0.5 rounded bg-slate-500/15 font-semibold cursor-pointer" title="História zmien">🕘 história</button>${invCount[p.id] ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 font-semibold">pozval: ${invCount[p.id]}</span>` : ''}
@@ -5254,6 +5254,12 @@
         if (activeAdminTab === 'invites') renderAdminInvites();
 
         document.querySelectorAll('[data-adm-hist]').forEach(b => b.addEventListener('click', () => openHistory(b.getAttribute('data-adm-hist'))));
+        document.querySelectorAll('[data-adm-prof]').forEach(b => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-adm-prof');
+          if (!db.athletes.some(a => String(a.id) === String(id))) { showToast('Tento hráč zatiaľ nemá verejný profil (nedokončil registráciu).'); return; }
+          const m = document.getElementById('admin-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+          openAthleteProfile(id);
+        }));
 
         (function renderFeedback() {
           const box = document.getElementById('admin-panel-feedback');
