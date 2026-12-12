@@ -3271,6 +3271,7 @@
             const cnt = matchingAthletes.filter(a => a.country === c).length;
             return { code: c, count: cnt, label: `${getFlag(c)} ${c} (${cnt})`, short: `${getFlag(c)} ${getIso3(c) || c} ${cnt}` };
           })
+          .filter(it => it.count > 0 || it.code === selectedCountry)
           .sort((a, b) => {
             if (b.count !== a.count) return b.count - a.count;
             return a.code.localeCompare(b.code, 'sk');
