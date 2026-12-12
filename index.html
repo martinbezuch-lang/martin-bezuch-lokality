@@ -2042,6 +2042,7 @@
             fetchAllRows('public_profiles', 'created_at'),
             fetchAllRows('records', 'created_at', 'id,user_id,sport_id,value,record_date,country,city,created_at,verified,video_public,device').catch(() => fetchAllRows('records', 'created_at', 'id,user_id,sport_id,value,record_date,country,city,created_at,verified,video_public')).catch(() => fetchAllRows('records', 'created_at', 'id,user_id,sport_id,value,record_date,country,city,created_at'))
           ]);
+          window.HB_DEVICE_OK = Array.isArray(rc) && rc.some(x => x && x.device);
           // videá: verejné + vlastné + (admin) všetky; ak funkcia ešte neexistuje, načíta sa starým spôsobom
           const vmap = new Map();
           try {
@@ -3410,7 +3411,7 @@
         const ag = document.getElementById('age-group-filter'); if (ag) ag.value = selectedAgeGroup;
         const wf = document.getElementById('weight-filter'); if (wf && wf.value !== selectedWeight) wf.value = selectedWeight;
         const dvf = document.getElementById('device-filter');
-        if (dvf) { if (dvf.value !== selectedDevice) dvf.value = selectedDevice; const sp0 = getSportById(selectedSportId); dvf.classList.toggle('hidden', !(sp0 && sp0.kind === 'cognitive') && !selectedDevice); }
+        if (dvf) { if (dvf.value !== selectedDevice) dvf.value = selectedDevice; const sp0 = getSportById(selectedSportId); dvf.classList.toggle('hidden', !window.HB_DEVICE_OK || (!(sp0 && sp0.kind === 'cognitive') && !selectedDevice)); }
         const pk = document.getElementById('perkg-btn');
         if (pk) {
           const sp = getSportById(selectedSportId);
@@ -3441,7 +3442,7 @@
       function recInScope(r) {
         if (!leaderboardScope) return true;
         if (selectedYear && String(r.date || '').slice(0, 4) !== selectedYear) return false;
-        if (selectedDevice) { const sp = getSportById(r.sportId); if (sp && sp.kind === 'cognitive' && r.device !== selectedDevice) return false; }
+        if (selectedDevice && window.HB_DEVICE_OK) { const sp = getSportById(r.sportId); if (sp && sp.kind === 'cognitive' && r.device !== selectedDevice) return false; }
         return true;
       }
 
