@@ -576,6 +576,7 @@ const getBest=()=>store.get('best')||{};
 
 function fresh(){const o=document.getElementById('arena'),n=document.createElement('div');n.id='arena';n.className='arena';o.replaceWith(n);return n}
 
+document.addEventListener('click',e=>{const tb=e.target.closest&&e.target.closest('[data-test-board]');if(tb){const tt=TESTS.find(x=>x.id===tb.dataset.testBoard),sp=tt&&SP[tt.id];if(sp){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(sp.id)}}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-board]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')}},true);
 function home(){cleanup();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
@@ -642,7 +643,7 @@ function stats(t){const el=document.getElementById('stats');if(!el)return;const 
  const ai=el.querySelector('#age');if(ai)ai.onchange=()=>{const v=parseInt(ai.value,10);store.set('age',v>0&&v<120?v:null);stats(t)}}
 
 function openTest(t){cleanup();
- app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a><span class=thbtns><a class="pill qrbtn" href="${sportOf(t)?'index.html?sport='+encodeURIComponent(sportOf(t).id):'index.html'}">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="pill qrbtn" type=button id=qrb>📱 ${qs('btn')}</button></span></div><h1>${L(t.name)}</h1><p>${L(t.desc)}</p></div></section>
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a><span class=thbtns><a class="pill qrbtn" data-test-board="${t.id}" href="${sportOf(t)?'index.html?sport='+encodeURIComponent(sportOf(t).id):'index.html'}">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="pill qrbtn" type=button id=qrb>📱 ${qs('btn')}</button></span></div><h1>${L(t.name)}</h1><p>${L(t.desc)}</p></div></section>
  <div id=arena class=arena><div class=intro><div class="glyph big">${t.icBig}</div><button class=btn id=go>${tx('start')}</button></div></div>
  <section class=band><div class=wrap><div id=cmp></div><div id=stats></div></div></section>`;
  stats(t);cmpLoad(t);document.getElementById('go').onclick=()=>start(t);document.getElementById('qrb').onclick=()=>qrModal(t)}
