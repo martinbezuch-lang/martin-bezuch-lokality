@@ -1658,12 +1658,13 @@
       let db = null;
       let isDarkMode = false;
       let selectedSportId = 'biceps_1m';
+      try { if (localStorage.getItem('hb-filters-v') !== '2') { localStorage.removeItem('hb-filters'); localStorage.removeItem('hb-country'); localStorage.setItem('hb-filters-v', '2'); } } catch (e) {}
       let selectedCountry = /[?&]pct=(M|Z)(&|$)/.test(location.search || '') ? 'ALL' : (() => { try { return localStorage.getItem('hb-country') || 'ALL'; } catch (e) { return 'ALL'; } })();
       // ?pct=M|Z: pohľad, z ktorého sa počíta percentil (pohlavie, celý svet, bez ďalších filtrov) – neprepíše uložené filtre
       const PCT_VIEW = ((location.search || '').match(/[?&]pct=(M|Z)(&|$)/) || [])[1] || '';
       const SAVED_F = PCT_VIEW ? { g: PCT_VIEW } : (() => { try { return JSON.parse(localStorage.getItem('hb-filters')) || {}; } catch (e) { return {}; } })();
       let filtersTransient = PCT_VIEW ? JSON.stringify({ g: PCT_VIEW, fr: false, ce: false, w: '', y: '', ag: '', kg: false }) : '';
-      let selectedGender = ['M', 'Z', 'ALL'].includes(SAVED_F.g) ? SAVED_F.g : 'M'; // 'M', 'Z' alebo 'ALL' (obe tlačidlá vypnuté = všetci)
+      let selectedGender = ['M', 'Z', 'ALL'].includes(SAVED_F.g) ? SAVED_F.g : 'ALL'; // 'M', 'Z' alebo 'ALL' (obe tlačidlá vypnuté = všetci)
       const genderOk = (a) => selectedGender === 'ALL' || a.gender === selectedGender;
       let onlyFriends = !!SAVED_F.fr;
       let onlyCelebrities = !!SAVED_F.ce;
