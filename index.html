@@ -620,7 +620,7 @@
           <thead>
             <tr class="border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider opacity-70">
               <th class="py-3 px-4">Poradie</th>
-              <th class="py-3 px-4"><span>Priezvisko Meno</span><span class="g-legend" aria-hidden="true"><span class="g-dot g-M"></span>♂ <span class="g-dot g-Z"></span>♀</span></th>
+              <th class="py-3 px-4"><span>Priezvisko Meno</span><span class="g-legend notranslate" translate="no" aria-hidden="true"><span class="g-dot g-M"></span>♂ <span class="g-dot g-Z"></span>♀</span></th>
               <th class="py-3 px-4 sm-col">Krajina</th>
               <th class="py-3 px-4">Výsledok</th>
               <th id="pct-th" class="py-3 px-4 sm-col">Percentil</th>
@@ -704,7 +704,7 @@
                 ⭐ Známa osobnosť
               </span>
             </div>
-            <h2 id="profile-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Martin Bezuch</h2>
+            <h2 id="profile-name" translate="no" class="notranslate text-2xl sm:text-3xl font-extrabold tracking-tight">Martin Bezuch</h2>
             <p id="profile-last-seen" class="hidden text-xs opacity-60"></p>
           </div>
 
@@ -3967,7 +3967,7 @@
               <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-extrabold border ${rankBadgeClass}">#${idx + 1}</span>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <span class="mobile-only mr-1">${getFlag(ath.country)}</span>${ath.gender === 'M' || ath.gender === 'Z' ? `<span class="g-dot g-${ath.gender}" title="${ath.gender === 'Z' ? 'Žena' : 'Muž'}"></span>` : ''}<button type="button" data-open-profile="${escapeHtml(ath.id)}" class="font-bold text-sm hover:text-blue-600 transition cursor-pointer text-left whitespace-nowrap">
+              <span translate="no" class="mobile-only mr-1">${getFlag(ath.country)}</span>${ath.gender === 'M' || ath.gender === 'Z' ? `<span class="g-dot g-${ath.gender}" title="${ath.gender === 'Z' ? 'Žena' : 'Muž'}"></span>` : ''}<button type="button" translate="no" data-open-profile="${escapeHtml(ath.id)}" class="notranslate font-bold text-sm hover:text-blue-600 transition cursor-pointer text-left whitespace-nowrap">
                 ${escapeHtml(surnameFirst(ath.name))}
               </button>
               ${ath.isCelebrity ? '<span class="ml-1.5 text-xs" title="Známa osobnosť">⭐</span>' : ''}
