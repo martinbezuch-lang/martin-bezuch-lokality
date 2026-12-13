@@ -5750,12 +5750,8 @@
           let outcome = 'NONE';
           if (hasBoth) {
             // porovnanie podľa percentilu (férové aj pre rôzne pohlavia/skupiny), pri chýbajúcom percentile podľa hodnoty
-            // rovnaké pohlavie → rozhoduje priamo výkon; rôzne pohlavia → percentil vo vlastnej skupine
             const byValue = bestA === bestB ? 0 : ((sport.lowerIsBetter ? bestA < bestB : bestA > bestB) ? 1 : -1);
-            const sameGender = (athA.gender || '') === (athB.gender || '');
-            const cmp = (!sameGender && pctA !== null && pctB !== null && pctA !== pctB)
-              ? (pctA > pctB ? 1 : -1)
-              : byValue;
+            const cmp = byValue; // víťaza vždy určuje samotný výkon
             if (cmp === 0) { outcome = 'TIE'; ties++; }
             else if (cmp > 0) { outcome = 'A'; winsA++; }
             else { outcome = 'B'; winsB++; }
