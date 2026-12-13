@@ -149,3 +149,9 @@ language sql stable security definer set search_path=public as $$
 $$;
 revoke all on function public.duel_friends() from public, anon;
 grant execute on function public.duel_friends() to authenticated;
+
+-- ===== Úprava: Elo iba z desaťbojového súboja (migrácia duels_decathlon_elo) =====
+-- duels: step_c, step_o, res_c, res_o, last_c, last_o; duel_create povoľuje 'desatboj';
+-- duel_settle mení Elo len pre test='desatboj'; nová duel_dec_step(p_id,p_test,p_value,p_flagged);
+-- duel_claim: v desaťboji prehráva ten, kto je pozadu a 5 minút neurobil pokrok.
+-- Plné znenie je v histórii migrácií Supabase (duels_decathlon_elo).

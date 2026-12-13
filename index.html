@@ -2986,7 +2986,7 @@
         if (n.type === 'duel_invite') {
           const dsp = getSportById('hb_' + pl.test);
           const fresh = Date.now() - Date.parse(n.created_at || 0) < 30 * 60e3;
-          return { icon: '⚔️', html: `<strong>${escapeHtml(name)}</strong> ťa vyzýva na živý súboj: ${escapeHtml(dsp ? dsp.name : '')}${fresh ? ` – <a href="benchmark.html#duel=${encodeURIComponent(pl.code || '')}" class="underline font-bold text-[#2563eb]">Hrať teraz ⚔️</a>` : ' (vypršal)'}`, actorId: actor ? actor.id : null };
+          return { icon: '⚔️', html: `<strong>${escapeHtml(name)}</strong> ťa vyzýva na živý súboj: ${escapeHtml(pl.test === 'desatboj' ? 'Desaťboj (Elo)' : (dsp ? dsp.name : ''))}${fresh ? ` – <a href="benchmark.html#duel=${encodeURIComponent(pl.code || '')}" class="underline font-bold text-[#2563eb]">Hrať teraz ⚔️</a>` : ' (vypršal)'}`, actorId: actor ? actor.id : null };
         }
         return { icon: '🔔', html: escapeHtml(String(pl.text || 'Nové upozornenie')), actorId: null };
       }
