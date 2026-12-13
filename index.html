@@ -56,7 +56,7 @@
     .rec-modal.hidden{display:none}
     .rec-modal > #profile-add-record-box{width:100%;max-width:760px;max-height:calc(100vh - 32px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
     .g-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:0 0 auto}.g-dot.g-M{background:#3b82f6}.g-dot.g-Z{background:#ec4899}
-    .g-legend{margin-left:8px;font-weight:600;opacity:.75;white-space:nowrap;text-transform:none;letter-spacing:0}.g-legend .g-dot{width:7px;height:7px;margin:0 3px 0 4px}
+    .g-legend{display:inline-flex;align-items:center;vertical-align:middle;margin-left:8px;font-weight:600;opacity:.75;white-space:nowrap;text-transform:none;letter-spacing:0}.g-legend .g-dot{width:7px;height:7px;margin:0 3px 0 4px}
     .cm-btn{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 6px;border-radius:7px;font-size:12px;line-height:1;background:rgba(100,116,139,.12);border:1px solid rgba(100,116,139,.2);cursor:pointer;opacity:.75;vertical-align:middle;margin-left:4px}
     .cm-btn.has{opacity:1;background:rgba(37,99,235,.15);border-color:rgba(37,99,235,.35);color:#2563eb;font-weight:700}
     .cm-btn:hover{opacity:1}
@@ -619,8 +619,8 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider opacity-70">
-              <th class="py-3 px-4">Poradie</th>
-              <th class="py-3 px-4"><span>Priezvisko Meno</span><span class="g-legend notranslate" translate="no" aria-hidden="true"><span class="g-dot g-M"></span>♂ <span class="g-dot g-Z"></span>♀</span></th>
+              <th class="py-3 px-4 whitespace-nowrap" translate="no">#</th>
+              <th class="py-3 px-4"><span>Priezvisko Meno</span><span class="g-legend notranslate" translate="no" aria-hidden="true"><span class="g-dot g-M"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M15 4h5v5"/></svg><span class="g-dot g-Z"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/></svg></span></th>
               <th class="py-3 px-4 sm-col">Krajina</th>
               <th class="py-3 px-4">Výsledok</th>
               <th id="pct-th" class="py-3 px-4 sm-col">Percentil</th>
