@@ -3012,6 +3012,18 @@
         }));
       }
 
+      // drží rozbaľovacie okno celé na obrazovke (napr. rozložený skladací telefón, úzke okno)
+      function keepOnScreen(el) {
+        if (!el) return;
+        el.style.transform = '';
+        const r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+        let dx = 0;
+        if (r.width > vw - 16) { el.style.maxWidth = (vw - 16) + 'px'; }
+        const r2 = el.getBoundingClientRect();
+        if (r2.left < 8) dx = 8 - r2.left; else if (r2.right > vw - 8) dx = (vw - 8) - r2.right;
+        if (dx) el.style.transform = `translateX(${Math.round(dx)}px)`;
+      }
+      window.addEventListener('resize', () => { ['notif-panel', 'user-menu-panel'].forEach(id => { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) keepOnScreen(el); }); });
       async function toggleNotifPanel() {
         const panel = document.getElementById('notif-panel');
         if (!panel) return;
@@ -3020,6 +3032,7 @@
         const unread = notifs.filter(n => !n.read_at);
         renderNotifPanel(new Set(unread.map(n => n.id)));
         panel.classList.remove('hidden');
+        keepOnScreen(panel);
         if (unread.length === 0) return;
         const ids = unread.map(n => n.id);
         const now = new Date().toISOString();
@@ -5012,6 +5025,7 @@
           const menuPanel = document.getElementById('user-menu-panel');
           const setMenu = (open) => {
             menuPanel.classList.toggle('hidden', !open);
+            if (open) keepOnScreen(menuPanel);
             menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           };
           menuBtn.addEventListener('click', (ev) => { ev.stopPropagation(); const np = document.getElementById('notif-panel'); if (np) np.classList.add('hidden'); setMenu(menuPanel.classList.contains('hidden')); });
