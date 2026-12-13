@@ -1144,7 +1144,9 @@ async function decNext(){cleanup();const s=decSt();if(!s){store.set('dec',null);
  document.getElementById('go').onclick=()=>{s.started=s.i;s.note='';store.set('dec',s);logEv('dec_step',t.id);CAP=cap||null;
   runTest(t,(v,d,fl)=>{CAP=null;decDone(s,t,v,d,fl)})};
  window.scrollTo(0,0)}
-async function decDone(s,t,v,d,fl){const a=fresh();a.innerHTML=`<p class=lbl>${L(t.name)}</p><div class=huge>${fmt(t,v)}</div><p class=lbl>…</p>`;
+async function decDone(s,t,v,d,fl){const a=fresh();logEv('test_done',t.id);
+ if(!(fl&&fl.length)&&v!=null){const best=getBest(),old=best[t.id];if(old==null||(t.low?v<old:v>old)){best[t.id]=v;store.set('best',best)}const hist=store.get('hist')||{};hist[t.id]=[...(hist[t.id]||[]),v].slice(-10);store.set('hist',hist)}
+a.innerHTML=`<p class=lbl>${L(t.name)}</p><div class=huge>${fmt(t,v)}</div><p class=lbl>…</p>`;
  const r=await decSave(s,t,v,fl);if(r.expired){alert(dx('expired'));return decHome()}
  a.classList.add('fin');a.innerHTML=`<p class=lbl>${s.i}/10 · ${L(t.name)}</p><div class=huge>${fmt(t,v)}</div><div class=decpts>+${r.p} ${dx('pts')}</div><p class=lbl>${dx('total')}: <b>${r.total}</b> / 1000</p>${fl&&fl.length?`<div class=sus><b>${dx('flagged')}</b>${fl.map(k=>`<span>${tx('f_'+k)}</span>`).join('')}</div>`:''}${r.msg?`<p class=mut>${r.msg}</p>`:''}<p class=save id=save></p><div class=row><button class=btn id=dnext>${s.i>=10?dx('finish'):dx('next')+' →'}</button></div>`;
  document.getElementById('dnext').onclick=()=>s.i>=10?decFinal():decNext();
