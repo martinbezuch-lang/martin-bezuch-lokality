@@ -147,6 +147,13 @@ body.reels{padding-top:50vh;padding-bottom:130px}
 .decwarn{background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:8px 12px;font-weight:600}.decnote{background:rgba(250,204,21,.15);border-radius:10px;padding:10px 14px}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(127,127,127,.12);margin:6px 0 12px}.seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font:600 14px Inter;color:inherit;cursor:pointer}.seg button.on{background:var(--blue,#2563eb);color:#fff}
 .decboard table{width:100%;border-collapse:collapse}.decboard td{padding:8px 6px;border-bottom:1px solid rgba(127,127,127,.18)}.decboard tr.me{background:rgba(37,99,235,.15)}.decboard .num2{text-align:right;font-size:18px}.tyb{background:#2563eb;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
+[hidden]{display:none!important}.duelpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.duelpick button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px solid rgba(127,127,127,.25);background:transparent;color:inherit;font:700 15px Inter;cursor:pointer;text-align:left}.duelpick button.on{border-color:var(--blue,#2563eb);background:rgba(37,99,235,.15)}.duelpick .dg{color:var(--g);font-weight:900;min-width:36px;text-align:center}
+.dfr{display:grid;gap:8px}.dfrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.2)}.dfrow .btn{padding:8px 16px}.dot-on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-left:4px}
+.dlinkbox{display:flex;gap:8px;width:min(92vw,460px)}.dlinkbox input{flex:1;min-width:0;padding:10px;border-radius:10px;border:0;font:600 13px Inter}
+.dstrip{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;gap:10px;padding:10px 16px;background:#facc15;color:#111;font-weight:700}.dstrip .offl{font-style:normal;color:#b91c1c}
+.dres{display:flex;justify-content:center;align-items:center;gap:18px;margin:16px 0}.dres div{display:flex;flex-direction:column;align-items:center}.dres span{font-size:28px;font-weight:900}.dres .vs{opacity:.7;font-weight:700}
+.delo{font-size:20px}.delo .up{color:#4ade80;font-weight:800}.delo .down{color:#f87171;font-weight:800}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spn 1s linear infinite;margin:12px auto}@keyframes spn{to{transform:rotate(360deg)}}
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(90vw,340px);margin-top:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .numpad button{height:54px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font:800 26px Inter;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .numpad button:active{background:rgba(255,255,255,.32)}
@@ -610,7 +617,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')}},true);
 function home(){cleanup();CAP=null;if(document.body.classList.contains('reels'))reelsOff();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
- <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class=btn href="#desatboj">${dx('btn')}</a><a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
+ <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class=btn href="#desatboj">${dx('btn')}</a><a class=btn href="#duel">${dz('btn')}</a><a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
  <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}" hidden></span>`:''}</a>`;
   if(!window.DISC)return `<div class="wrap grid">${VT.map(card).join('')}</div>`;
   return DISC.ORDER.map(c=>{const g=VT.filter(t=>DISC.catOfTest(t.id)===c);if(!g.length)return'';const col=DISC.CATS[c].color;
@@ -1157,7 +1164,109 @@ function decFinal(note){cleanup();const s=store.get('dec');if(!s)return decHome(
  <section class=band><div class=wrap><ol class=declist>${DEC_ORDER.map((id,k)=>{const t=byId(id),r=s.res[id]||{};return `<li class=ok><span class=dn>${k+1}</span><span class=dg style="--g:${t.col}">${t.ic}</span><b>${L(t.name)}</b><em>${r.v!=null?fmt(t,r.v):'—'} · <strong>${r.p||0} ${dx('pts')}</strong></em></li>`}).join('')}</ol>
  <div class=row style="margin-top:18px"><button class=btn id=dagain>${dx('again')}</button><a class="btn ghost" href="#desatboj">${dx('board')}</a><a class="btn ghost" href="#">${dx('home')}</a></div></div></section>`;
  document.getElementById('dagain').onclick=()=>decStart();window.scrollTo(0,0)}
+/* ===== Súboje v reálnom čase + Elo ===== */
+const DUEL_TESTS=['pocty','reakcia','schulte','mierenie'];
+const DXX={
+sk:{title:'Súboj',btn:'⚔️ Súboj',intro:'Zahraj si ten istý test naraz s kamarátom. Obaja dostanete rovnaké zadanie, počas hry vidíš, ako sa mu darí, a víťaz získa Elo body – ako v šachu.',rules:'Kto zo súboja odíde alebo obnoví stránku počas hry, prehráva a stráca Elo.',pick:'1. Vyber hru',friends:'2. Vyzvi kamaráta',noFriends:'Zatiaľ nemáš kamarátov. Pošli súperovi odkaz.',challenge:'Vyzvať',link:'…alebo pošli odkaz komukoľvek',mkLink:'🔗 Vytvoriť odkaz na súboj',myElo:'Tvoje Elo',board:'Elo rebríček',boardEmpty:'Zatiaľ sa neodohral žiadny súboj.',login:'Na súboj sa treba prihlásiť, aby sa dalo počítať Elo.',loginBtn:'Prihlásiť sa',regBtn:'Registrovať sa',waiting:'Čakám na súpera…',waitFor:'Čakám, kým sa pripojí {n}…',share:'Pošli súperovi tento odkaz:',copy:'Kopírovať',shareBtn:'Zdieľať',copied:'Skopírované ✓',cancel:'Zrušiť súboj',cancelled:'Súboj bol zrušený.',full:'Tento súboj už má dvoch hráčov.',notFound:'Súboj sa nenašiel.',ready:'Súper je tu!',get:'Pripravte sa',vs:'vs',playing:'hrá…',finished:'dokončil',waitRes:'Hotovo! Čakám na výsledok súpera…',win:'🏆 Vyhral si!',lose:'😕 Prehral si',draw:'🤝 Remíza',forfeitW:'Súper súboj nedohral – vyhrávaš.',forfeitL:'Súboj si nedohral – prehrávaš.',rematch:'⚔️ Odveta',acceptRematch:'⚔️ Prijať odvetu',rematchAsk:'{n} chce odvetu!',back:'Späť na súboje',left:'Súboj prerušený – ak sa nevrátiš, prehráš.',resign:'Vzdať sa',resignQ:'Naozaj sa vzdať? Prehráš a stratíš Elo.',games:'zápasov',offline:'Súper je offline',online:'online'},
+cz:{title:'Souboj',btn:'⚔️ Souboj',intro:'Zahraj si stejný test současně s kamarádem. Oba dostanete stejné zadání, během hry vidíš, jak se mu daří, a vítěz získá Elo body – jako v šachu.',rules:'Kdo ze souboje odejde nebo obnoví stránku během hry, prohrává a ztrácí Elo.',pick:'1. Vyber hru',friends:'2. Vyzvi kamaráda',noFriends:'Zatím nemáš kamarády. Pošli soupeři odkaz.',challenge:'Vyzvat',link:'…nebo pošli odkaz komukoli',mkLink:'🔗 Vytvořit odkaz na souboj',myElo:'Tvoje Elo',board:'Elo žebříček',boardEmpty:'Zatím se neodehrál žádný souboj.',login:'Na souboj je třeba se přihlásit, aby šlo počítat Elo.',loginBtn:'Přihlásit se',regBtn:'Registrovat se',waiting:'Čekám na soupeře…',waitFor:'Čekám, až se připojí {n}…',share:'Pošli soupeři tento odkaz:',copy:'Kopírovat',shareBtn:'Sdílet',copied:'Zkopírováno ✓',cancel:'Zrušit souboj',cancelled:'Souboj byl zrušen.',full:'Tento souboj už má dva hráče.',notFound:'Souboj nebyl nalezen.',ready:'Soupeř je tu!',get:'Připravte se',vs:'vs',playing:'hraje…',finished:'dokončil',waitRes:'Hotovo! Čekám na výsledek soupeře…',win:'🏆 Vyhrál jsi!',lose:'😕 Prohrál jsi',draw:'🤝 Remíza',forfeitW:'Soupeř souboj nedohrál – vyhráváš.',forfeitL:'Souboj jsi nedohrál – prohráváš.',rematch:'⚔️ Odveta',acceptRematch:'⚔️ Přijmout odvetu',rematchAsk:'{n} chce odvetu!',back:'Zpět na souboje',left:'Souboj přerušen – když se nevrátíš, prohraješ.',resign:'Vzdát se',resignQ:'Opravdu se vzdát? Prohraješ a ztratíš Elo.',games:'zápasů',offline:'Soupeř je offline',online:'online'},
+en:{title:'Duel',btn:'⚔️ Duel',intro:'Play the same test at the same time as a friend. You both get identical tasks, you see how they’re doing live, and the winner gains Elo points – like in chess.',rules:'Leaving or reloading the page during a duel counts as a loss and costs Elo.',pick:'1. Pick a game',friends:'2. Challenge a friend',noFriends:'No friends yet. Send your opponent a link.',challenge:'Challenge',link:'…or send a link to anyone',mkLink:'🔗 Create a duel link',myElo:'Your Elo',board:'Elo leaderboard',boardEmpty:'No duels played yet.',login:'Log in to duel so your Elo can be tracked.',loginBtn:'Log in',regBtn:'Sign up',waiting:'Waiting for the opponent…',waitFor:'Waiting for {n} to join…',share:'Send this link to your opponent:',copy:'Copy',shareBtn:'Share',copied:'Copied ✓',cancel:'Cancel duel',cancelled:'The duel was cancelled.',full:'This duel already has two players.',notFound:'Duel not found.',ready:'Your opponent is here!',get:'Get ready',vs:'vs',playing:'playing…',finished:'finished',waitRes:'Done! Waiting for your opponent…',win:'🏆 You won!',lose:'😕 You lost',draw:'🤝 Draw',forfeitW:'Your opponent didn’t finish – you win.',forfeitL:'You didn’t finish – you lose.',rematch:'⚔️ Rematch',acceptRematch:'⚔️ Accept rematch',rematchAsk:'{n} wants a rematch!',back:'Back to duels',left:'Duel interrupted – if you don’t come back, you lose.',resign:'Resign',resignQ:'Really resign? You’ll lose Elo.',games:'games',offline:'Opponent is offline',online:'online'}};
+const dz=k=>(DXX[lang]||DXX.en)[k]??DXX.en[k];
+let DU=null,DUEL_SEL=store.get('duel-test')||'pocty';
+const seedRand=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const nmOf=p=>p?(p.name_display==='nick'&&p.nickname?p.nickname:p.display_name)||'—':'—';
+function duelLeave(){if(!DU)return;try{DU.timers.forEach(clearInterval)}catch(e){}try{if(DU.ch)sb.removeChannel(DU.ch)}catch(e){}if(DU.rnd){Math.random=DU.rnd;}DU=null}
+function duelNeedLogin(){app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a></div><h1>⚔️ ${dz('title')}</h1><p>${dz('intro')}</p><p class=decnote>${dz('login')}</p><div class=row style="justify-content:flex-start"><a class=btn href="index.html?auth=login">${dz('loginBtn')}</a><a class="btn ghost" href="index.html?auth=register">${dz('regBtn')}</a></div></div></section>`}
+async function duelLobby(){cleanup();CAP=null;duelLeave();if(document.body.classList.contains('reels'))reelsOff();
+ if(!sb)return;if(!ME){if(!authChecked){app.innerHTML='<div class=arena><p>…</p></div>';setTimeout(()=>{if(location.hash==='#duel')duelLobby()},800);return}return duelNeedLogin()}
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a><span class=decprog id=myelo></span></div><h1>⚔️ ${dz('title')}</h1><p>${dz('intro')}</p><p class=mut style="opacity:.8">${dz('rules')}</p></div></section>
+ <section class=band><div class=wrap>
+ <h2>${dz('pick')}</h2><div class=duelpick>${DUEL_TESTS.map(id=>{const t=byId(id);return `<button type=button data-dt=${id} class="${id===DUEL_SEL?'on':''}"><span class=dg style="--g:${t.col}">${t.ic}</span>${L(t.name)}</button>`}).join('')}</div>
+ <h2 style="margin-top:22px">${dz('friends')}</h2><div id=dfr class=dfr>…</div>
+ <p style="margin-top:16px" class=mut>${dz('link')}</p><button class="btn line" id=dlink>${dz('mkLink')}</button><p class=err id=derr></p>
+ <h2 style="margin-top:28px">${dz('board')}</h2><div id=dboard class=decboard>…</div></div></section>`;
+ app.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{DUEL_SEL=b.dataset.dt;store.set('duel-test',DUEL_SEL);app.querySelectorAll('[data-dt]').forEach(x=>x.classList.toggle('on',x===b))});
+ const create=async(opp,btn)=>{btn.disabled=true;const {data,error}=await sb.rpc('duel_create',{p_test:DUEL_SEL,p_opponent:opp});btn.disabled=false;
+  if(error){document.getElementById('derr').textContent=error.message;return}location.hash='duel='+data.code};
+ document.getElementById('dlink').onclick=e=>create(null,e.currentTarget);
+ (async()=>{const box=document.getElementById('dfr');try{const {data,error}=await sb.rpc('duel_friends');if(error)throw error;
+  if(!data||!data.length){box.innerHTML=`<p class=mut>${dz('noFriends')}</p>`;return}
+  box.innerHTML=data.map(p=>`<div class=dfrow><span translate=no>${flagEm(p.country)} ${esc(p.name||'—')} <small class=mut>${p.elo}</small>${p.online?` <i class=dot-on title="${dz('online')}"></i>`:''}</span><button class="btn" data-ch="${p.user_id}">${dz('challenge')}</button></div>`).join('');
+  box.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>create(b.dataset.ch,b))}catch(e){box.innerHTML=`<p class=mut>${dz('noFriends')}</p>`}})();
+ (async()=>{try{const {data}=await sb.from('ratings').select('elo,games').eq('user_id',ME.id).maybeSingle();const el=document.getElementById('myelo');if(el)el.textContent=`${dz('myElo')}: ${data?data.elo:1000}`}catch(e){}})();
+ eloBoard()}
+async function eloBoard(){const box=document.getElementById('dboard');if(!box)return;try{const {data,error}=await sb.rpc('elo_board',{p_limit:50});if(error)throw error;
+  if(!data||!data.length){box.innerHTML=`<p class=mut>${dz('boardEmpty')}</p>`;return}
+  box.innerHTML=`<table><tbody>${data.map((r,k)=>`<tr class="${ME&&r.user_id===ME.id?'me':''}"><td>#${k+1}</td><td translate=no>${flagEm(r.country)} ${esc(r.name||'—')}</td><td class=mut style="font-size:13px">${r.wins}–${r.draws}–${r.losses}</td><td class=num2><b>${r.elo}</b></td></tr>`).join('')}</tbody></table>`}catch(e){box.innerHTML='<p class=mut>—</p>'}}
+async function duelRoom(code){cleanup();CAP=null;duelLeave();if(!sb)return;
+ if(!ME){if(!authChecked){app.innerHTML='<div class=arena><p>…</p></div>';setTimeout(()=>{if(location.hash==='#duel='+code)duelRoom(code)},800);return}return duelNeedLogin()}
+ app.innerHTML=`<div class=arena><p>…</p></div>`;
+ const {data:d,error}=await sb.rpc('duel_join',{p_code:code});
+ if(error){app.innerHTML=`<section class="band testhead"><div class=wrap><a href="#duel" class=back>← ${dz('back')}</a><h1>⚔️ ${dz('title')}</h1><p>${/full/.test(error.message)?dz('full'):/not_pending/.test(error.message)?dz('cancelled'):dz('notFound')}</p></div></section>`;return}
+ const {data:names}=await sb.rpc('duel_names',{p_id:d.id});
+ DU={d,code,me:ME.id,names:{},ch:null,timers:[],phase:'wait',oppHud:'',oppDone:false,present:new Set()};
+ (names||[]).forEach(n=>DU.names[n.user_id]=n);
+ const k='duel-run-'+d.id;
+ if(d.status==='live'){const mine=d.challenger===ME.id?d.challenger_score:d.opponent_score;
+  if(mine==null&&store.get(k)){await sb.rpc('duel_claim',{p_id:d.id,p_resign:true});return duelShowResult(true)}
+  if(mine!=null)return duelWaitResult()}
+ if(d.status==='done')return duelShowResult();
+ if(d.status==='cancelled'){app.innerHTML=`<section class="band testhead"><div class=wrap><a href="#duel" class=back>← ${dz('back')}</a><h1>⚔️ ${dz('title')}</h1><p>${dz('cancelled')}</p></div></section>`;return}
+ duelConnect();if(d.status==='live')duelCountdown();else duelWaitView()}
+const duelOther=()=>DU.d.challenger===DU.me?DU.d.opponent:DU.d.challenger;
+const duelName=id=>id&&DU.names[id]?DU.names[id].name:'…';
+function duelConnect(){const ch=sb.channel('duel-'+DU.d.id,{config:{presence:{key:DU.me},broadcast:{self:false}}});DU.ch=ch;
+ ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();DU.present=new Set(Object.keys(st));duelPresence()});
+ ch.on('broadcast',{event:'go'},()=>{if(DU&&DU.phase==='wait')duelGo()});
+ ch.on('broadcast',{event:'hud'},({payload})=>{if(!DU)return;DU.oppHud=payload.t||'';duelStrip()});
+ ch.on('broadcast',{event:'done'},()=>{if(!DU)return;DU.oppDone=true;duelStrip();if(DU.phase==='waitres')duelPoll()});
+ ch.on('broadcast',{event:'rematch'},({payload})=>{const b=document.getElementById('drematchIn');if(b){b.hidden=false;b.onclick=()=>{location.hash='duel='+payload.code}}const m=document.getElementById('drmsg');if(m)m.textContent=dz('rematchAsk').replace('{n}',duelName(duelOther()))});
+ ch.subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track({at:Date.now()})})}
+async function duelPresence(){if(!DU)return;const other=duelOther();
+ if(!other&&DU.present.size>=2){const {data}=await sb.from('duels').select('*').eq('id',DU.d.id).maybeSingle();if(data)DU.d=data;const {data:names}=await sb.rpc('duel_names',{p_id:DU.d.id});(names||[]).forEach(n=>DU.names[n.user_id]=n)}
+ const o=duelOther();
+ if(DU.phase==='wait'){duelWaitView();if(o&&DU.present.has(o)&&DU.d.challenger===DU.me){const {data,error}=await sb.rpc('duel_start',{p_id:DU.d.id});if(!error&&data){DU.d=data;DU.ch.send({type:'broadcast',event:'go',payload:{}});duelGo()}}}
+ duelStrip()}
+function duelWaitView(){if(!DU||DU.phase!=='wait')return;const t=byId(DU.d.test),o=duelOther(),url=location.origin+location.pathname+'#duel='+DU.code;
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#duel" class=back>← ${dz('back')}</a></div><h1>⚔️ ${L(t.name)}</h1><p translate=no><b>${esc(duelName(DU.me))}</b> ${dz('vs')} <b>${esc(o?duelName(o):'?')}</b></p></div></section>
+ <div class=arena><div class=intro><div class="glyph big">${t.icBig}</div><p class=lbl>${o?dz('waitFor').replace('{n}',esc(duelName(o))):dz('waiting')}</p><div class=spin></div>
+ ${DU.d.challenger===DU.me?`<p style="margin-top:14px">${dz('share')}</p><div class=dlinkbox><input readonly value="${esc(url)}"><button class="btn" id=dshare>${navigator.share?dz('shareBtn'):dz('copy')}</button></div><button class="btn line" id=dcancel style="margin-top:12px">${dz('cancel')}</button>`:''}</div></div>`;
+ const sh=document.getElementById('dshare');if(sh)sh.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'⚔️ '+L(t.name)+' – porovnajsa.sk',url});else{await navigator.clipboard.writeText(url);sh.textContent=dz('copied')}}catch(e){}};
+ const cc=document.getElementById('dcancel');if(cc)cc.onclick=async()=>{await sb.rpc('duel_cancel',{p_id:DU.d.id});location.hash='duel'}}
+function duelGo(){if(!DU||DU.phase!=='wait')return;DU.phase='count';const t=byId(DU.d.test);let n=3;
+ app.innerHTML=`<div id=dstrip class=dstrip></div><section class="band testhead"><div class=wrap><h1>⚔️ ${L(t.name)}</h1><p>${L(t.desc)}</p></div></section><div id=arena class=arena><p class=lbl>${dz('get')}</p><div class=huge id=dcount>3</div></div>`;duelStrip();
+ const iv=setInterval(()=>{n--;const c=document.getElementById('dcount');if(n>0){if(c)c.textContent=n}else{clearInterval(iv);duelPlay()}},1000);DU.timers.push(iv)}
+function duelPlay(){if(!DU)return;DU.phase='play';const t=byId(DU.d.test);store.set('duel-run-'+DU.d.id,1);
+ DU.rnd=Math.random;Math.random=seedRand(DU.d.seed);
+ const iv=setInterval(()=>{if(!DU||DU.phase!=='play')return;const h=document.querySelector('#arena .hud');DU.ch.send({type:'broadcast',event:'hud',payload:{t:h?h.textContent:''}})},700);DU.timers.push(iv);
+ runTest(t,async(v,det,fl)=>{if(!DU)return;Math.random=DU.rnd;DU.rnd=null;DU.phase='waitres';DU.myScore=v;
+  const a=fresh();a.innerHTML=`<p class=lbl>${dz('waitRes')}</p><div class=huge>${fmt(t,v)}</div><p class=save id=save></p><div class=spin></div><button class="btn line" id=dresign style="margin-top:10px" hidden>${dz('resign')}</button>`;
+  const {data,error}=await sb.rpc('duel_result',{p_id:DU.d.id,p_score:v,p_flagged:!!(fl&&fl.length)});
+  if(!error&&data)DU.d=data;DU.ch.send({type:'broadcast',event:'done',payload:{}});
+  if(!(fl&&fl.length))submitRun(t,v,det,fl).catch(()=>{});
+  if(DU.d.status==='done')return duelShowResult();
+  const pv=setInterval(duelPoll,4000);DU.timers.push(pv)})}
+async function duelPoll(){if(!DU||DU.phase!=='waitres')return;let {data}=await sb.from('duels').select('*').eq('id',DU.d.id).maybeSingle();
+ if(data&&data.status==='live'){const r=await sb.rpc('duel_claim',{p_id:DU.d.id,p_resign:false});if(r.data)data=r.data}
+ if(data){DU.d=data;if(data.status==='done')duelShowResult()}}
+function duelStrip(){const el=document.getElementById('dstrip');if(!el||!DU)return;const o=duelOther(),on=o&&DU.present.has(o);
+ el.innerHTML=`<span translate=no>⚔️ <b>${esc(duelName(o))}</b> (${DU.names[o]?DU.names[o].elo:1000})</span><span>${!on&&DU.phase!=='count'?`<em class=offl>${dz('offline')}</em>`:DU.oppDone?'✅ '+dz('finished'):esc(DU.oppHud||dz('playing'))}</span>`}
+async function duelWaitResult(){duelConnect();DU.phase='waitres';const t=byId(DU.d.test);app.innerHTML=`<div id=dstrip class=dstrip></div><div id=arena class=arena><p class=lbl>${dz('waitRes')}</p><div class=spin></div></div>`;duelStrip();const pv=setInterval(duelPoll,4000);DU.timers.push(pv);duelPoll()}
+async function duelShowResult(){if(!DU)return;const {data}=await sb.from('duels').select('*').eq('id',DU.d.id).maybeSingle();if(data)DU.d=data;const d=DU.d,me=DU.me,o=duelOther(),t=byId(d.test);DU.phase='done';
+ if(!DU.ch)duelConnect();DU.timers.forEach(clearInterval);DU.timers=[];
+ const myS=me===d.challenger?d.challenger_score:d.opponent_score,oS=me===d.challenger?d.opponent_score:d.challenger_score;
+ const myElo=me===d.challenger?d.elo_challenger:d.elo_opponent,dl=d.elo_delta==null?0:(me===d.challenger?d.elo_delta:-d.elo_delta);
+ const res=d.winner==null?dz('draw'):d.winner===me?dz('win'):dz('lose');
+ const ff=d.forfeit?(d.forfeit===me?dz('forfeitL'):dz('forfeitW')):'';
+ const sv=v=>v==null||v>=999999?'—':fmt(t,Number(v));
+ app.innerHTML=`<section class="band hero"><div class=wrap style="text-align:center"><p class=lbl>⚔️ ${L(t.name)}</p><div class=huge style="font-size:44px">${res}</div>${ff?`<p>${ff}</p>`:''}
+ <div class=dres translate=no><div><b>${esc(duelName(me))}</b><span>${sv(myS)}</span></div><div class=vs>${dz('vs')}</div><div><b>${esc(duelName(o))}</b><span>${sv(oS)}</span></div></div>
+ ${myElo!=null?`<p class=delo>Elo: <b>${myElo}</b> <span class="${dl>=0?'up':'down'}">${dl>=0?'+':''}${dl}</span></p>`:''}</div></section>
+ <section class=band><div class=wrap style="text-align:center"><p id=drmsg class=lbl></p><div class=row style="justify-content:center"><button class=btn id=drematchIn hidden>${dz('acceptRematch')}</button><button class=btn id=drematch>${dz('rematch')}</button><a class="btn ghost" href="#duel">${dz('back')}</a></div></div></section>`;
+ document.getElementById('drematch').onclick=async e=>{e.currentTarget.disabled=true;const {data:n,error}=await sb.rpc('duel_create',{p_test:d.test,p_opponent:null});if(error)return;try{DU.ch.send({type:'broadcast',event:'rematch',payload:{code:n.code}})}catch(x){}location.hash='duel='+n.code}}
 function route(){const id=location.hash.slice(1);
+ if(id!=='duel'&&!id.startsWith('duel='))duelLeave();
+ if(id==='duel'){duelLobby();window.scrollTo(0,0);return}
+ if(id.startsWith('duel=')){duelRoom(id.slice(5));window.scrollTo(0,0);return}
  if(id==='desatboj'){const st=decSt();(st&&st.i<10&&(st.i>0||st.started===st.i))?decNext():decHome();window.scrollTo(0,0);return}
  if(PROCTOR_ON&&P&&!P.done&&id!=='dohlad'){P.nav++;location.hash='dohlad';return}
  if(id==='dohlad'&&PROCTOR_ON){proctor();window.scrollTo(0,0);return}
