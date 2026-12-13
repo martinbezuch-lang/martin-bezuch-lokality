@@ -1992,14 +1992,22 @@
           const on = Number(b.dataset.statsDays) === statsDays;
           b.className = 'stats-days-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ' + (on ? 'bg-blue-600 text-white' : 'bg-slate-500/10');
         });
+        const myRun = (renderAdminStats.run = (renderAdminStats.run || 0) + 1);
         box.innerHTML = '<p class="text-xs opacity-70">Načítavam…</p>';
         let rows = [], top = [], err = null;
         try {
-          const [a, b] = await Promise.all([sb.rpc('admin_stats', { p_days: statsDays }), sb.rpc('admin_top_tests', { p_days: statsDays })]);
+          const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Server neodpovedal včas (slabý signál?).')), 15000));
+          const [a, b] = await Promise.race([Promise.all([sb.rpc('admin_stats', { p_days: statsDays }), sb.rpc('admin_top_tests', { p_days: statsDays })]), timeout]);
           if (a.error) throw a.error;
           rows = a.data || []; top = (b && b.data) || [];
         } catch (e) { err = (e && e.message) || String(e); }
-        if (err) { box.innerHTML = `<p class="text-xs text-rose-600">Štatistiky sa nepodarilo načítať: ${escapeHtml(err)}</p>`; return; }
+        if (myRun !== renderAdminStats.run) return;
+        if (err) {
+          box.innerHTML = `<p class="text-xs text-rose-600">Štatistiky sa nepodarilo načítať: ${escapeHtml(err)}</p><button type="button" id="stats-retry" class="mt-2 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">Skúsiť znova</button>`;
+          const rb = document.getElementById('stats-retry'); if (rb) rb.addEventListener('click', () => renderAdminStats());
+          return;
+        }
+        try {
         const sum = k => rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
         const totalUsers = (db && db.athletes) ? db.athletes.length : 0;
         const tile = (label, val, sub) => `<div class="rounded-xl border border-slate-500/20 p-3"><div class="text-[11px] opacity-70">${escapeHtml(label)}</div><div class="text-xl font-extrabold tabular-nums">${val}</div>${sub ? `<div class="text-[11px] opacity-60">${escapeHtml(sub)}</div>` : ''}</div>`;
@@ -2024,6 +2032,9 @@
             ${top.length ? top.map(x => `<div class="flex items-center gap-2 text-xs py-0.5"><span class="w-40 shrink-0 truncate">${escapeHtml(nameOf(x.test))}</span><span class="flex-1 h-2.5 rounded bg-slate-500/10 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${(100 * x.plays / maxTop).toFixed(1)}%"></span></span><span class="w-24 text-right tabular-nums">${x.plays}× · ${x.players} ľudí</span></div>`).join('') : '<div class="text-xs opacity-60">Zatiaľ žiadne dáta.</div>'}
           </div>
           <p class="text-[11px] opacity-60">Návštevnosť a hry hostí sa zbierajú od spustenia štatistík. Registrácie, pokusy a výkony sú za celú históriu.</p>`;
+        } catch (e) {
+          box.innerHTML = `<p class="text-xs text-rose-600">Štatistiky sa nepodarilo zobraziť: ${escapeHtml((e && e.message) || String(e))}</p>`;
+        }
       }
 
       async function fetchAllRows(table, orderCol, cols) {
