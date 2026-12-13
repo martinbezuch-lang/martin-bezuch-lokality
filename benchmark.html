@@ -141,6 +141,17 @@ body.reels{padding-top:50vh;padding-bottom:130px}
 .ask{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(90vw,420px)}
 .ask label{font-size:18px;font-weight:600}
 .ask input{width:100%;font:800 28px Inter;text-align:center;padding:12px;border-radius:14px;border:0;color:var(--blue);background:#fff}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(90vw,340px);margin-top:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.numpad button{height:54px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font:800 26px Inter;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.numpad button:active{background:rgba(255,255,255,.32)}
+.numpad button.skip{font-size:15px;background:transparent;border:2px solid rgba(255,255,255,.55)}.numpad button.ok{background:#fff;color:var(--blue);font-size:20px}.numpad button.del{font-size:22px}.numpad .gap{visibility:hidden}
+form.ask.padded>button.btn{display:none}
+div.ask.padded{flex-direction:row;flex-wrap:wrap;justify-content:center}div.ask.padded input{flex:1 1 160px}
+.reels .numpad{gap:6px;margin-top:8px}.reels .numpad button{height:44px;font-size:22px}.reels .ask{gap:8px}.reels .ask input{padding:8px;font-size:24px}
+body.reels.haspad #reelsHook{display:none}
+body.reels.haspad{padding-top:36vh}body.reels.haspad #reelsCam{height:36vh}body.reels.haspad .testhead{display:none!important}
+.reels.haspad .arena{justify-content:flex-start!important;padding-top:40px!important;padding-bottom:10px!important}.reels.haspad .arena .num{font-size:40px;margin:0}.reels.haspad .arena{gap:6px}.reels.haspad .numpad{margin-top:2px}
+.reels.haspad .ask input{padding:6px;font-size:22px}.reels.haspad div.ask.padded .btn{padding:8px 16px}
 .word{font-size:clamp(34px,8vw,68px);font-weight:800;padding:8px 18px;border-radius:14px}
 .word.pop{animation:pop .2s}@keyframes pop{from{transform:scale(.9);opacity:.4}}
 .word.g{background:#16a34a}.word.b{background:var(--red)}
@@ -674,6 +685,20 @@ async function reelsOn(t){document.body.classList.add('reels');
  document.getElementById('reelsBar').innerHTML=`<span>porovnajsa.sk</span><b>· ${esc(L(t.name))}</b>`;
  if(!reelsStream){try{reelsStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}},audio:false});cam.querySelector('video').srcObject=reelsStream;cam.classList.add('on')}catch(e){cam.querySelector('.rnocam').textContent='📷 Kamera nie je povolená – povoľ ju v nastaveniach prehliadača'}}
  window.scrollTo(0,0);reelsFit()}
+const PAD_ON=(()=>{try{return matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches}catch(e){return false}})();
+function attachPad(inp){if(inp.dataset.pad)return;inp.dataset.pad='1';inp.readOnly=true;inp.setAttribute('inputmode','none');
+ const box=inp.closest('.ask');if(!box)return;box.classList.add('padded');const form=inp.closest('form');const skip=form?null:box.querySelector('button.btn');if(skip)skip.style.display='none';
+ const pad=document.createElement('div');pad.className='numpad';
+ pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type=button data-k=${n}>${n}</button>`).join('')+`<button type=button class=del data-k=del aria-label="⌫">⌫</button><button type=button data-k=0>0</button>`+(form?`<button type=button class=ok data-k=ok>OK</button>`:skip?`<button type=button class=skip data-k=skip>${esc(skip.textContent)}</button>`:`<span class=gap></span>`);
+ box.after(pad);
+ const fire=()=>{if(typeof inp.oninput==='function')inp.oninput()};
+ pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||inp.disabled)return;e.preventDefault();const k=b.dataset.k;
+  if(k==='del'){inp.value=inp.value.slice(0,-1);fire()}
+  else if(k==='skip'){if(skip&&typeof skip.onclick==='function')skip.onclick()}
+  else if(k==='ok'){if(form){if(form.requestSubmit)form.requestSubmit();else form.dispatchEvent(new Event('submit',{cancelable:true}))}}
+  else if(inp.value.length<12){inp.value+=k;fire()}});
+ document.body.classList.add('haspad');reelsFit()}
+if(PAD_ON)new MutationObserver(()=>{const ar=document.getElementById('arena');const ins=ar?ar.querySelectorAll('input[inputmode=numeric],input[data-pad]'):[];ins.forEach(attachPad);if(!ins.length&&document.body.classList.contains('haspad')){document.body.classList.remove('haspad');reelsFit()}}).observe(document.body,{childList:true,subtree:true});
 function reelsFit(){if(!document.body.classList.contains('reels'))return;const a=document.getElementById('arena');if(!a)return;const top=a.getBoundingClientRect().top+window.scrollY;const hk=document.getElementById('reelsHook');document.body.style.setProperty('--rh',Math.max(220,window.innerHeight-54-(hk?hk.offsetHeight:0)-top)+'px')}
 window.addEventListener('resize',()=>reelsFit());
 function reelsOff(){document.body.classList.remove('reels');if(reelsStream){reelsStream.getTracks().forEach(x=>x.stop());reelsStream=null}
