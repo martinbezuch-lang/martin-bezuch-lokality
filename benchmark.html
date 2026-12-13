@@ -66,6 +66,17 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:bal
 .gbtns{display:flex;gap:10px;flex-wrap:wrap}.gbtns .btn{flex:1 1 180px}.gsmall{font-size:13px;color:var(--mut);margin-top:12px!important}
 .anonbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0f1a2b;color:#fff;padding:10px 12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;font-weight:600}.anonbar span{flex:1 1 180px}.anonbar .btn{padding:8px 14px;font-size:14px}.abx{background:none;border:0;color:#fff;opacity:.7;font-size:18px;cursor:pointer}
 .svf{display:grid;gap:10px}.svf input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.reels header.band.top,.reels .testhead p,.reels .thtop,.reels #cmp,.reels #stats,.reels footer,.reels #anonbar{display:none!important}
+body.reels{padding-top:40vh;padding-bottom:54px}
+.reels .testhead{padding:6px 14px 4px}.reels .testhead h1{font-size:22px;margin:0}
+.reels .arena{min-height:calc(60vh - 54px - 42px)!important;padding-top:20px}
+#reelsCam{position:fixed;top:0;left:0;right:0;height:40vh;z-index:60;background:#111;overflow:hidden}
+#reelsCam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+#reelsCam .rnocam{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.7;font-weight:700;padding:20px;text-align:center}
+#reelsCam.on .rnocam{display:none}
+#reelsCam .rhook{position:absolute;left:14px;right:14px;bottom:14px;text-align:center;color:#fff;font-weight:900;font-size:clamp(20px,6vw,30px);line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.85);outline:none}
+#reelsCam .rx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer}
+#reelsBar{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:60;background:#ffd60a;color:#111;display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:900}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#0f1a2b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
 @media(prefers-reduced-motion:reduce){.gate{animation:none}}
 .seg{display:flex;border:2px solid var(--blue);border-radius:999px;overflow:hidden}
@@ -579,7 +590,7 @@ function fresh(){const o=document.getElementById('arena'),n=document.createEleme
 document.addEventListener('click',e=>{const tb=e.target.closest&&e.target.closest('[data-test-board]');if(tb){const tt=TESTS.find(x=>x.id===tb.dataset.testBoard),sp=tt&&SP[tt.id];if(sp){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(sp.id)}}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-board]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')}},true);
-function home(){cleanup();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
+function home(){cleanup();if(document.body.classList.contains('reels'))reelsOff();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
  <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
  <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}" hidden></span>`:''}</a>`;
@@ -643,10 +654,27 @@ function stats(t){const el=document.getElementById('stats');if(!el)return;const 
  const ai=el.querySelector('#age');if(ai)ai.onchange=()=>{const v=parseInt(ai.value,10);store.set('age',v>0&&v<120?v:null);stats(t)}}
 
 function openTest(t){cleanup();
- app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a><span class=thbtns><a class="pill qrbtn" data-test-board="${t.id}" href="${sportOf(t)?'index.html?sport='+encodeURIComponent(sportOf(t).id):'index.html'}">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="pill qrbtn" type=button id=qrb>📱 ${qs('btn')}</button></span></div><h1>${L(t.name)}</h1><p>${L(t.desc)}</p></div></section>
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a><span class=thbtns><a class="pill qrbtn" data-test-board="${t.id}" href="${sportOf(t)?'index.html?sport='+encodeURIComponent(sportOf(t).id):'index.html'}">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="pill qrbtn" type=button id=qrb>📱 ${qs('btn')}</button>${ME&&ME.role==='superadmin'?`<button class="pill qrbtn" type=button id=reelsb>🎥 Reels</button>`:''}</span></div><h1>${L(t.name)}</h1><p>${L(t.desc)}</p></div></section>
  <div id=arena class=arena><div class=intro><div class="glyph big">${t.icBig}</div><button class=btn id=go>${tx('start')}</button></div></div>
  <section class=band><div class=wrap><div id=cmp></div><div id=stats></div></div></section>`;
- stats(t);cmpLoad(t);document.getElementById('go').onclick=()=>start(t);document.getElementById('qrb').onclick=()=>qrModal(t)}
+ stats(t);cmpLoad(t);document.getElementById('go').onclick=()=>start(t);document.getElementById('qrb').onclick=()=>qrModal(t);
+ const rbb=document.getElementById('reelsb');if(rbb)rbb.onclick=()=>reelsOn(t);
+ if(document.body.classList.contains('reels'))reelsOn(t)}
+// ===== Reels režim (len superadmin): predná kamera hore, test dole, na nahrávanie obrazovky =====
+let reelsStream=null;
+const REELS_HOOK={reakcia:'Si rýchlejší ako ja? ⚡',mierenie:'Trafíš to rýchlejšie? 🎯',klikanie:'Koľko klikov za sekundu? 👆',bodky:'Koľko bodiek vidíš? 👀',cas:'Odhadneš 5 sekúnd? ⏱️',ciara:'Zastavíš to presne? 🛑',cisla:'Zapamätáš si toľko čísel? 🔢',pocty:'Ako rýchlo počítaš? ➕'};
+async function reelsOn(t){document.body.classList.add('reels');
+ let cam=document.getElementById('reelsCam');
+ if(!cam){cam=document.createElement('div');cam.id='reelsCam';
+  cam.innerHTML=`<video autoplay playsinline muted></video><div class=rnocam>📷 Povoľ kameru</div><div class=rhook contenteditable=true spellcheck=false></div><button type=button class=rx aria-label="Ukončiť Reels">✕</button>`;
+  document.body.appendChild(cam);cam.querySelector('.rx').onclick=reelsOff;
+  const bar=document.createElement('div');bar.id='reelsBar';document.body.appendChild(bar)}
+ cam.querySelector('.rhook').textContent=REELS_HOOK[t.id]||'Porovnaj sa so mnou! 💪';
+ document.getElementById('reelsBar').innerHTML=`<span>porovnajsa.sk</span><b>· ${esc(L(t.name))}</b>`;
+ if(!reelsStream){try{reelsStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});cam.querySelector('video').srcObject=reelsStream;cam.classList.add('on')}catch(e){cam.querySelector('.rnocam').textContent='📷 Kamera nie je povolená – povoľ ju v nastaveniach prehliadača'}}
+ window.scrollTo(0,0)}
+function reelsOff(){document.body.classList.remove('reels');if(reelsStream){reelsStream.getTracks().forEach(x=>x.stop());reelsStream=null}
+ ['reelsCam','reelsBar'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
 
 function runTest(t,cb){cleanup();const a=fresh();flags=new Set();running=true;runDev=defDev();
  // počas hry sa stránka na mobile neposúva ani nepribližuje pri rýchlom ťukaní
