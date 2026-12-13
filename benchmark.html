@@ -1149,6 +1149,7 @@ async function decDone(s,t,v,d,fl){const a=fresh();a.innerHTML=`<p class=lbl>${L
  a.classList.add('fin');a.innerHTML=`<p class=lbl>${s.i}/10 · ${L(t.name)}</p><div class=huge>${fmt(t,v)}</div><div class=decpts>+${r.p} ${dx('pts')}</div><p class=lbl>${dx('total')}: <b>${r.total}</b> / 1000</p>${fl&&fl.length?`<div class=sus><b>${dx('flagged')}</b>${fl.map(k=>`<span>${tx('f_'+k)}</span>`).join('')}</div>`:''}${r.msg?`<p class=mut>${r.msg}</p>`:''}<p class=save id=save></p><div class=row><button class=btn id=dnext>${s.i>=10?dx('finish'):dx('next')+' →'}</button></div>`;
  document.getElementById('dnext').onclick=()=>s.i>=10?decFinal():decNext();
  if(sb&&ME&&!(fl&&fl.length))submitRun(t,v,d,fl).catch(()=>{})}
+document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('a[href="#desatboj"]');if(l&&location.hash==='#desatboj'){e.preventDefault();decHome();window.scrollTo(0,0)}});
 function decFinal(note){cleanup();const s=store.get('dec');if(!s)return decHome();
  app.innerHTML=`<section class="band hero"><div class=wrap style="text-align:center"><p class=lbl>${dx('done')}</p><div class=huge style="font-size:72px">${s.total}</div><p>/ 1000</p>${note?`<p class=decwarn>${note}</p>`:''}</div></section>
  <section class=band><div class=wrap><ol class=declist>${DEC_ORDER.map((id,k)=>{const t=byId(id),r=s.res[id]||{};return `<li class=ok><span class=dn>${k+1}</span><span class=dg style="--g:${t.col}">${t.ic}</span><b>${L(t.name)}</b><em>${r.v!=null?fmt(t,r.v):'—'} · <strong>${r.p||0} ${dx('pts')}</strong></em></li>`}).join('')}</ol>
