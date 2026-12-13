@@ -141,6 +141,12 @@ body.reels{padding-top:50vh;padding-bottom:130px}
 .ask{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(90vw,420px)}
 .ask label{font-size:18px;font-weight:600}
 .ask input{width:100%;font:800 28px Inter;text-align:center;padding:12px;border-radius:14px;border:0;color:var(--blue);background:#fff}
+.declist{list-style:none;padding:0;margin:0;display:grid;gap:8px}.declist li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--card,rgba(127,127,127,.08));border:1px solid rgba(127,127,127,.18)}
+.declist li.cur{outline:2px solid var(--blue,#2563eb)}.declist li.ok{opacity:1}.declist .dn{width:24px;font-weight:800;opacity:.6}.declist .dg{font-weight:900;color:var(--g);min-width:44px;text-align:center}.declist b{flex:1}.declist em{font-style:normal;opacity:.85;white-space:nowrap}
+.dectot{font-size:20px;margin-top:14px}.decpts{font-size:34px;font-weight:900;color:#facc15;margin:4px 0}.decprog{font-weight:700;opacity:.85}.decbar{height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:10px 0 4px;overflow:hidden}.decbar i{display:block;height:100%;background:#facc15}
+.decwarn{background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:8px 12px;font-weight:600}.decnote{background:rgba(250,204,21,.15);border-radius:10px;padding:10px 14px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(127,127,127,.12);margin:6px 0 12px}.seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font:600 14px Inter;color:inherit;cursor:pointer}.seg button.on{background:var(--blue,#2563eb);color:#fff}
+.decboard table{width:100%;border-collapse:collapse}.decboard td{padding:8px 6px;border-bottom:1px solid rgba(127,127,127,.18)}.decboard tr.me{background:rgba(37,99,235,.15)}.decboard .num2{text-align:right;font-size:18px}.tyb{background:#2563eb;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(90vw,340px);margin-top:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .numpad button{height:54px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font:800 26px Inter;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .numpad button:active{background:rgba(255,255,255,.32)}
@@ -252,6 +258,7 @@ let AC=null,SND=(()=>{try{return localStorage.getItem('hb-sound')!=='0'}catch(e)
 const audio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}return AC};
 const tone=(f,d=.22,type='sine',v=.18)=>{if(!SND)return;const c=audio();if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d+.02)};
 const NOTES=[262,294,330,392,440,523,587,659,784];
+let CAP=null;
 const cleanup=()=>{T.forEach(clearTimeout);T=[];running=false;document.documentElement.classList.remove('playing');document.querySelectorAll('.arena.playing').forEach(x=>x.classList.remove('playing'))};
 /* anti-cheat: flags collected during one run */
 let running=false,flags=new Set();
@@ -342,7 +349,7 @@ run(a,done){let n=1;
   const i=Q(a,'#ans');i.focus();
   Q(a,'form').onsubmit=e=>{e.preventDefault();const v=i.value.replace(/\D/g,''),ok=v===num;
    a.innerHTML=`<p class=lbl>${tx('number')}</p><div class=num>${num}</div><p class=lbl>${tx('yours')}</p><div class="num ${ok?'':'x'}">${esc(v)||'—'}</div><button class=btn>${ok?tx('next'):tx('result')}</button>`;
-   const b=Q(a,'button');b.focus();b.onclick=()=>{if(ok){n++;show()}else done(n-1)}}};
+   const b=Q(a,'button');b.focus();b.onclick=()=>{if(ok){if(CAP&&n>=CAP)return done(n);n++;show()}else done(n-1)}}};
  show()}},
 {id:'slova',g:'Aa',u:U('slov'),name:U('Slovná pamäť','Slovní paměť'),desc:U('Ukazujú sa slová. Ak si slovo už videl, stlač Videné, inak Nové. Máš 3 životy.','Ukazují se slova. Pokud jsi slovo už viděl, stiskni Viděné, jinak Nové. Máš 3 životy.'),
 run(a,done){const recent=new Set(store.get('wrecent')||[]),all=shuf(WORDS[lang]),pool=[...all.filter(x=>recent.has(x)),...all.filter(x=>!recent.has(x))],seen=[],set=new Set();let lives=3,score=0,cur;
@@ -364,7 +371,7 @@ run(a,done){let n=4,strikes=0,best=0;
   a.innerHTML=`<div class=hud>${tx('numbers')}: ${n} · ${tx('strikes')}: ${strikes}/3</div><div class="cells chimp">${[...Array(40)].map((_,i)=>{const k=pos.indexOf(i);return k<0?'<span></span>':`<button class=cn data-k=${k+1}>${k+1}</button>`}).join('')}</div>`;
   a.querySelectorAll('.cn').forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(b.classList.contains('gone')||next>n)return;
    if(+b.dataset.k===next){b.classList.add('gone');if(next===1)a.querySelectorAll('.cn').forEach(x=>x.classList.add('mask'));
-    if(++next>n){best=n;n++;later(round,400)}}
+    if(++next>n){best=n;if(CAP&&n>=CAP)return later(()=>done(best),300);n++;later(round,400)}}
    else{next=n+1;if(++strikes>=3)return done(best);a.classList.add('bad');later(()=>{a.classList.remove('bad');round()},600)}})};
  round()}},
 {id:'vizualna',g:'▣',u:U('úroveň'),name:U('Vizuálna pamäť','Vizuální paměť'),desc:U('Na chvíľu sa rozsvieti niekoľko políčok. Označ všetky. Tri omyly v kole stoja život, máš 3 životy.','Na chvíli se rozsvítí několik políček. Označ všechna. Tři omyly v kole stojí život, máš 3 životy.'),
@@ -376,7 +383,7 @@ run(a,done){let level=1,lives=3;
   later(()=>on.forEach(i=>cs[i].classList.add('on')),400);
   later(()=>{on.forEach(i=>cs[i].classList.remove('on'));ready=true},1600);
   cs.forEach((c,i)=>c.onpointerdown=e=>{e.preventDefault();if(!ready||c.dataset.d)return;c.dataset.d=1;
-   if(on.has(i)){c.classList.add('on');if(++found===k){ready=false;level++;later(round,500)}}
+   if(on.has(i)){c.classList.add('on');if(++found===k){ready=false;if(CAP&&level>=CAP)return later(()=>done(level),400);level++;later(round,500)}}
    else{c.classList.add('miss');if(++miss===3){ready=false;lives--;on.forEach(j=>cs[j].classList.add('on'));
     if(!lives)return later(()=>done(level-1),800);later(round,1000)}}})};
  round()}},
@@ -440,7 +447,7 @@ run(a,done){let level=1,lives=3,lock=false;
   a.innerHTML=`<div class=hud>${tx('level')} ${level} · ${tx('lives')}: ${lives}</div><div class="cells tight" style="grid-template-columns:repeat(${size},minmax(0,1fr));width:min(86vw,420px)">${[...Array(n)].map((_,i)=>`<button class=cc aria-label="políčko" style="background:hsl(${h} ${sat}% ${i===odd?l+d:l}%)" data-i=${i}></button>`).join('')}</div>`;
   const cs=a.querySelectorAll('.cc');
   cs.forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(lock)return;
-   if(+b.dataset.i===odd){level++;round()}else{lock=true;lives--;cs[odd].classList.add('hint');if(!lives)return later(()=>done(level-1),800);later(round,800)}})};
+   if(+b.dataset.i===odd){if(CAP&&level>=CAP){lock=true;return done(level)}level++;round()}else{lock=true;lives--;cs[odd].classList.add('hint');if(!lives)return later(()=>done(level-1),800);later(round,800)}})};
  round()}},
 {id:'bodky',g:'∴',low:1,u:U('% odchýlka','% odchylka'),name:U('Odhad bodiek','Odhad teček'),desc:U('10 kôl: bodky sa ukážu na 1,5 sekundy a ty odhadneš, koľko ich bolo. Väčšinou ich je 100 až 300, ale 3 kolá sú prekvapivo malé. Výsledok je priemerná odchýlka – čím menej, tým lepšie.','10 kol: tečky se ukážou na 1,5 sekundy a ty odhadneš, kolik jich bylo. Většinou jich je 100 až 300, ale 3 kola jsou překvapivě malá. Výsledek je průměrná odchylka – čím méně, tím lépe.'),
 run(a,done){const N=10,small=shuf([0,1,2,3,4,5,6,7,8,9]).slice(0,3),errs=[];let r=0;
@@ -601,9 +608,9 @@ function fresh(){const o=document.getElementById('arena'),n=document.createEleme
 document.addEventListener('click',e=>{const tb=e.target.closest&&e.target.closest('[data-test-board]');if(tb){const tt=TESTS.find(x=>x.id===tb.dataset.testBoard),sp=tt&&SP[tt.id];if(sp){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(sp.id)}}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-board]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')}},true);
-function home(){cleanup();if(document.body.classList.contains('reels'))reelsOff();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
+function home(){cleanup();CAP=null;if(document.body.classList.contains('reels'))reelsOff();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
- <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
+ <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class=btn href="#desatboj">${dx('btn')}</a><a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
  <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}" hidden></span>`:''}</a>`;
   if(!window.DISC)return `<div class="wrap grid">${VT.map(card).join('')}</div>`;
   return DISC.ORDER.map(c=>{const g=VT.filter(t=>DISC.catOfTest(t.id)===c);if(!g.length)return'';const col=DISC.CATS[c].color;
@@ -664,7 +671,7 @@ function stats(t){const el=document.getElementById('stats');if(!el)return;const 
  el.innerHTML=`<div class=sgrid>${out}${world(t)}</div>`;
  const ai=el.querySelector('#age');if(ai)ai.onchange=()=>{const v=parseInt(ai.value,10);store.set('age',v>0&&v<120?v:null);stats(t)}}
 
-function openTest(t){cleanup();
+function openTest(t){cleanup();CAP=null;
  app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a><span class=thbtns><a class="pill qrbtn" data-test-board="${t.id}" href="${sportOf(t)?'index.html?sport='+encodeURIComponent(sportOf(t).id):'index.html'}">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="pill qrbtn" type=button id=qrb>📱 ${qs('btn')}</button>${ME&&ME.role==='superadmin'?`<button class="pill qrbtn" type=button id=reelsb>🎥 Reels</button>`:''}</span></div><h1>${L(t.name)}</h1><p>${L(t.desc)}</p></div></section>
  <div id=arena class=arena><div class=intro><div class="glyph big">${t.icBig}</div><button class=btn id=go>${tx('start')}</button></div></div>
  <section class=band><div class=wrap><div id=cmp></div><div id=stats></div></div></section>`;
@@ -1089,7 +1096,66 @@ async function qrModal(t){if(document.querySelector('.gate'))return;
  const box=o.querySelector('#qrc');box.textContent='…';
  try{await loadQr();const q=window.qrcode(0,'M');q.addData(url);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){box.textContent=qs('err')}
  sh.focus()}
+/* ===== Desaťboj: 10 disciplín, každá raz, 0–100 bodov, max 1000 ===== */
+const DEC_ORDER=['reakcia','gonogo','mierenie','schulte','farby','cisla','vizualna','simpanz','pocty','rotacia'];
+const DEC_PTS={reakcia:[450,180],gonogo:[600,280],mierenie:[700,330],schulte:[45,12],farby:[5,28],cisla:[3,14],vizualna:[3,15],simpanz:[3,15],pocty:[5,40],rotacia:[0,40]};
+const DEC_CAP={farby:28,cisla:14,vizualna:15,simpanz:15};
+const decPts=(id,v)=>{const p=DEC_PTS[id];if(!p||v==null||!isFinite(v))return 0;return Math.max(0,Math.min(100,Math.round(100*(v-p[0])/(p[1]-p[0]))))};
+const DX={
+sk:{title:'Desaťboj',btn:'🏅 Desaťboj',intro:'10 disciplín za sebou: rýchlosť, pozornosť, pamäť aj počítanie. Každú hráš iba raz, za každú získaš 0 až 100 bodov, spolu najviac 1000. Trvá asi 10 minút.',rules:'Pravidlá: disciplíny idú v pevnom poradí. Rozohranú disciplínu nemožno zopakovať – ak ju prerušíš alebo obnovíš stránku, získaš za ňu 0 bodov. Celý desaťboj treba dokončiť do 24 hodín.',start:'Začať desaťboj',cont:'Pokračovať',restart:'Začať odznova',restartQ:'Naozaj začať odznova? Rozohraný desaťboj prepadne.',of:'z',pts:'b',total:'Spolu',next:'Ďalšia disciplína',finish:'Zobraziť výsledok',cap:'Strop: {v} = 100 bodov, potom disciplína končí.',scale:'0 bodov: {a} · 100 bodov: {b}',done:'Desaťboj dokončený!',board:'Rebríček desaťboja',all:'Všetci',pc:'💻 Počítač',mob:'📱 Mobil',empty:'Zatiaľ nikto nedokončil desaťboj. Buď prvý!',login:'Nie si prihlásený – desaťboj si môžeš zahrať, ale do rebríčka sa nezapíše.',loginBtn:'Prihlásiť sa',again:'Hrať znova',home:'Všetky testy',broken:'Predchádzajúca disciplína bola prerušená – započítalo sa 0 bodov.',flagged:'Podozrivý výsledok – 0 bodov.',expired:'Desaťboj vypršal (viac ako 24 hodín). Začni nový.',err:'Výsledok sa nepodarilo uložiť na server, pokračuj – body sa počítajú lokálne.',you:'TY',rank:'Tvoje miesto'},
+cz:{title:'Desetiboj',btn:'🏅 Desetiboj',intro:'10 disciplín za sebou: rychlost, pozornost, paměť i počítání. Každou hraješ jen jednou, za každou získáš 0 až 100 bodů, celkem nejvýš 1000. Trvá asi 10 minut.',rules:'Pravidla: disciplíny jdou v pevném pořadí. Rozehranou disciplínu nelze zopakovat – když ji přerušíš nebo obnovíš stránku, dostaneš za ni 0 bodů. Celý desetiboj je třeba dokončit do 24 hodin.',start:'Začít desetiboj',cont:'Pokračovat',restart:'Začít znovu',restartQ:'Opravdu začít znovu? Rozehraný desetiboj propadne.',of:'z',pts:'b',total:'Celkem',next:'Další disciplína',finish:'Zobrazit výsledek',cap:'Strop: {v} = 100 bodů, pak disciplína končí.',scale:'0 bodů: {a} · 100 bodů: {b}',done:'Desetiboj dokončen!',board:'Žebříček desetiboje',all:'Všichni',pc:'💻 Počítač',mob:'📱 Mobil',empty:'Zatím nikdo nedokončil desetiboj. Buď první!',login:'Nejsi přihlášený – desetiboj si můžeš zahrát, ale do žebříčku se nezapíše.',loginBtn:'Přihlásit se',again:'Hrát znovu',home:'Všechny testy',broken:'Předchozí disciplína byla přerušena – započítalo se 0 bodů.',flagged:'Podezřelý výsledek – 0 bodů.',expired:'Desetiboj vypršel (víc než 24 hodin). Začni nový.',err:'Výsledek se nepodařilo uložit na server, pokračuj – body se počítají lokálně.',you:'TY',rank:'Tvoje místo'},
+en:{title:'Brain decathlon',btn:'🏅 Decathlon',intro:'10 events in a row: speed, attention, memory and maths. You play each one only once and score 0–100 points per event, 1000 at most. Takes about 10 minutes.',rules:'Rules: events go in a fixed order. A started event can’t be replayed – if you leave or reload the page, it scores 0. The whole decathlon must be finished within 24 hours.',start:'Start the decathlon',cont:'Continue',restart:'Start over',restartQ:'Really start over? The current decathlon will be lost.',of:'of',pts:'pts',total:'Total',next:'Next event',finish:'Show result',cap:'Cap: {v} = 100 points, then the event ends.',scale:'0 points: {a} · 100 points: {b}',done:'Decathlon finished!',board:'Decathlon leaderboard',all:'Everyone',pc:'💻 Computer',mob:'📱 Mobile',empty:'Nobody has finished the decathlon yet. Be the first!',login:'You’re not logged in – you can play, but the result won’t go to the leaderboard.',loginBtn:'Log in',again:'Play again',home:'All tests',broken:'The previous event was interrupted – it scored 0 points.',flagged:'Suspicious result – 0 points.',expired:'The decathlon expired (over 24 hours). Start a new one.',err:'Couldn’t save to the server, carry on – points are counted locally.',you:'YOU',rank:'Your place'}};
+const dx=k=>(DX[lang]||DX.en)[k]??DX.en[k];
+const decSt=()=>{const s=store.get('dec');if(!s)return null;if(Date.now()-s.ts>864e5&&s.i<10)return null;return s};
+const flagEm=n=>{const c=CISO[n];return c?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):''};
+function decHome(){cleanup();CAP=null;if(document.body.classList.contains('reels'))reelsOff();const s=decSt(),on=s&&s.i<10;
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a></div><h1>🏅 ${dx('title')}</h1><p>${dx('intro')}</p><p class=mut style="opacity:.8">${dx('rules')}</p></div></section>
+ <section class=band><div class=wrap>
+ ${ME?'':`<p class=decnote>${dx('login')} <a href="index.html?auth=login">${dx('loginBtn')}</a></p>`}
+ <div class=row style="justify-content:flex-start;margin:6px 0 18px">${on?`<button class=btn id=dcont>${dx('cont')} (${s.i+1}/10)</button><button class="btn line" id=dnew>${dx('restart')}</button>`:`<button class=btn id=dnew>${dx('start')}</button>`}</div>
+ <ol class=declist>${DEC_ORDER.map((id,k)=>{const t=byId(id),r=s&&s.res[id];return `<li class="${r?'ok':on&&k===s.i?'cur':''}"><span class=dn>${k+1}</span><span class=dg style="--g:${t.col}">${t.ic}</span><b>${L(t.name)}</b><em>${r?`${fmt(t,r.v)} · <strong>${r.p} ${dx('pts')}</strong>`:''}</em></li>`}).join('')}</ol>
+ ${s?`<p class=dectot>${dx('total')}: <b>${s.total}</b> / 1000</p>`:''}
+ <h2 style="margin-top:28px">${dx('board')}</h2><div class="seg" id=dseg><button data-d="" class=on>${dx('all')}</button><button data-d=mouse>${dx('pc')}</button><button data-d=touch>${dx('mob')}</button></div><div id=dboard class=decboard>…</div>
+ </div></section>`;
+ const go=document.getElementById('dcont');if(go)go.onclick=()=>decNext();
+ document.getElementById('dnew').onclick=()=>{if(on&&!confirm(dx('restartQ')))return;decStart()};
+ const seg=document.getElementById('dseg');seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));decBoard(b.dataset.d||null)};
+ decBoard(null)}
+async function decBoard(dev){const box=document.getElementById('dboard');if(!box)return;if(!sb){box.textContent=dx('empty');return}
+ try{const {data,error}=await sb.rpc('decathlon_board',{p_device:dev,p_limit:50});if(error)throw error;if(!document.body.contains(box))return;
+  if(!data||!data.length){box.innerHTML=`<p class=mut>${dx('empty')}</p>`;return}
+  box.innerHTML=`<table><tbody>${data.map((r,k)=>`<tr class="${ME&&r.user_id===ME.id?'me':''}"><td>#${k+1}</td><td translate=no>${flagEm(r.country)} ${esc(r.name||'—')}${ME&&r.user_id===ME.id?` <span class=tyb>${dx('you')}</span>`:''}</td><td>${r.device==='touch'?'📱':r.device==='mouse'?'💻':''}</td><td class=num2><b>${r.total}</b></td></tr>`).join('')}</tbody></table>`}
+ catch(e){box.innerHTML=`<p class=mut>—</p>`}}
+async function decStart(){const s={id:null,i:0,res:{},total:0,ts:Date.now(),dev:defDev(),started:-1};
+ if(sb&&ME){try{const {data,error}=await sb.rpc('decathlon_start',{p_device:s.dev});if(!error)s.id=data}catch(e){}}
+ store.set('dec',s);decNext()}
+async function decSave(s,t,v,fl){let p=fl&&fl.length?0:decPts(t.id,v),total=s.total+p,msg='';
+ if(s.id&&sb&&ME){try{const {data,error}=await sb.rpc('decathlon_step',{p_id:s.id,p_test:t.id,p_value:v,p_flagged:!!(fl&&fl.length)});
+  if(error){if(/expired/.test(error.message)){store.set('dec',null);return {expired:true}}if(/not_running|not_found|wrong_step/.test(error.message))s.id=null;msg=dx('err')}
+  else if(data){p=data.pts;total=data.total}}catch(e){msg=dx('err')}}
+ s.res[t.id]={v,p};s.total=total;s.i++;s.started=-1;store.set('dec',s);return {p,total,msg}}
+async function decNext(){cleanup();const s=decSt();if(!s){store.set('dec',null);return decHome()}
+ if(s.i>=10)return decFinal();
+ if(s.started===s.i){s.started=-1;store.set('dec',s);const t0=byId(DEC_ORDER[s.i]);const r=await decSave(s,t0,null,['broken']);if(r.expired){alert(dx('expired'));return decHome()}s.note=dx('broken');store.set('dec',s);if(s.i>=10)return decFinal(s.note)}
+ const note=s.note||'';
+ const t=byId(DEC_ORDER[s.i]),P=DEC_PTS[t.id],cap=DEC_CAP[t.id];
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#desatboj" class=back>← ${dx('title')}</a><span class=decprog>${s.i+1}/10 · ${dx('total')} ${s.total}</span></div><div class=decbar><i style="width:${s.i*10}%"></i></div><h1>${s.i+1}. ${L(t.name)}</h1><p>${L(t.desc)}</p><p class=mut style="opacity:.8">${dx('scale').replace('{a}',fmt(t,P[0])).replace('{b}',fmt(t,P[1]))}${cap?' · '+dx('cap').replace('{v}',fmt(t,cap)):''}</p>${note?`<p class=decwarn>${note}</p>`:''}</div></section>
+ <div id=arena class=arena><div class=intro><div class="glyph big">${t.icBig}</div><button class=btn id=go>${tx('start')}</button></div></div>`;
+ document.getElementById('go').onclick=()=>{s.started=s.i;s.note='';store.set('dec',s);logEv('dec_step',t.id);CAP=cap||null;
+  runTest(t,(v,d,fl)=>{CAP=null;decDone(s,t,v,d,fl)})};
+ window.scrollTo(0,0)}
+async function decDone(s,t,v,d,fl){const a=fresh();a.innerHTML=`<p class=lbl>${L(t.name)}</p><div class=huge>${fmt(t,v)}</div><p class=lbl>…</p>`;
+ const r=await decSave(s,t,v,fl);if(r.expired){alert(dx('expired'));return decHome()}
+ a.classList.add('fin');a.innerHTML=`<p class=lbl>${s.i}/10 · ${L(t.name)}</p><div class=huge>${fmt(t,v)}</div><div class=decpts>+${r.p} ${dx('pts')}</div><p class=lbl>${dx('total')}: <b>${r.total}</b> / 1000</p>${fl&&fl.length?`<div class=sus><b>${dx('flagged')}</b>${fl.map(k=>`<span>${tx('f_'+k)}</span>`).join('')}</div>`:''}${r.msg?`<p class=mut>${r.msg}</p>`:''}<p class=save id=save></p><div class=row><button class=btn id=dnext>${s.i>=10?dx('finish'):dx('next')+' →'}</button></div>`;
+ document.getElementById('dnext').onclick=()=>s.i>=10?decFinal():decNext();
+ if(sb&&ME&&!(fl&&fl.length))submitRun(t,v,d,fl).catch(()=>{})}
+function decFinal(note){cleanup();const s=store.get('dec');if(!s)return decHome();
+ app.innerHTML=`<section class="band hero"><div class=wrap style="text-align:center"><p class=lbl>${dx('done')}</p><div class=huge style="font-size:72px">${s.total}</div><p>/ 1000</p>${note?`<p class=decwarn>${note}</p>`:''}</div></section>
+ <section class=band><div class=wrap><ol class=declist>${DEC_ORDER.map((id,k)=>{const t=byId(id),r=s.res[id]||{};return `<li class=ok><span class=dn>${k+1}</span><span class=dg style="--g:${t.col}">${t.ic}</span><b>${L(t.name)}</b><em>${r.v!=null?fmt(t,r.v):'—'} · <strong>${r.p||0} ${dx('pts')}</strong></em></li>`}).join('')}</ol>
+ <div class=row style="margin-top:18px"><button class=btn id=dagain>${dx('again')}</button><a class="btn ghost" href="#desatboj">${dx('board')}</a><a class="btn ghost" href="#">${dx('home')}</a></div></div></section>`;
+ document.getElementById('dagain').onclick=()=>decStart();window.scrollTo(0,0)}
 function route(){const id=location.hash.slice(1);
+ if(id==='desatboj'){const st=decSt();(st&&st.i<10&&(st.i>0||st.started===st.i))?decNext():decHome();window.scrollTo(0,0);return}
  if(PROCTOR_ON&&P&&!P.done&&id!=='dohlad'){P.nav++;location.hash='dohlad';return}
  if(id==='dohlad'&&PROCTOR_ON){proctor();window.scrollTo(0,0);return}
  const t=visibleTests().find(x=>x.id===id);t?openTest(t):home();window.scrollTo(0,0)}
