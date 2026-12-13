@@ -4955,7 +4955,7 @@
 
           tr.innerHTML = `
             <td class="py-3 px-3.5 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(rec.date || '—')}</td>
-            <td class="py-3 px-3.5 font-semibold text-slate-800"><button type="button" data-rec-sport="${escapeHtml(rec.sportId)}" class="text-left underline decoration-dotted decoration-slate-400 underline-offset-4 hover:text-[#2563eb]">${escapeHtml(sp ? sp.name : rec.sportId)}</button>${profileSportFilterId ? ' <span class="text-[11px] opacity-60">✕</span>' : ''}</td>
+            <td class="py-3 px-3.5 font-semibold text-slate-800"><button type="button" data-rec-sport="${escapeHtml(rec.sportId)}" class="text-left cursor-pointer hover:text-[#2563eb]">${escapeHtml(sp ? sp.name : rec.sportId)}</button></td>
             <td class="py-3 px-3.5 font-extrabold text-[#2563eb] whitespace-nowrap">${escapeHtml(formatVal(rec.value, sp ? sp.unit : ''))}${rec.device && DEV_ICON[rec.device] ? `<span class="ml-1.5 text-xs font-normal" title="${rec.device === 'mouse' ? 'Počítač' : 'Mobil / tablet'}">${DEV_ICON[rec.device]}</span>` : ''}${(prInfo[rec.id] && prInfo[rec.id].isBest) ? '<span class="pr-badge pr-best" title="Najlepší výkon v tejto disciplíne">⭐ osobný rekord</span>' : ((prInfo[rec.id] && prInfo[rec.id].wasPr) ? '<span class="pr-badge" title="V tom čase nový osobný rekord">▲ PR</span>' : '')}${commentBtnHtml(rec.id)}</td>
             <td class="py-3 px-3.5 font-medium text-slate-700 whitespace-nowrap">${getFlag(recCountry)} ${escapeHtml(recCountry)}</td>
             <td class="py-3 px-3.5 text-slate-500">${escapeHtml(rec.city || '—')}</td>
