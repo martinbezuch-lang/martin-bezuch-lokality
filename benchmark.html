@@ -163,7 +163,7 @@ form.ask.padded>button.btn{display:none}
 div.ask.padded{flex-direction:row;flex-wrap:wrap;justify-content:center}div.ask.padded input{flex:1 1 160px}
 .reels .numpad{gap:6px;margin-top:8px}.reels .numpad button{height:44px;font-size:22px}.reels .ask{gap:8px}.reels .ask input{padding:8px;font-size:24px}
 body.reels.haspad #reelsHook,body.reels.rplay #reelsHook{display:none}
-body.reels.haspad,body.reels.rplay{padding-top:34vh}body.reels.haspad #reelsCam,body.reels.rplay #reelsCam{height:34vh}body.reels.haspad .testhead,body.reels.rplay .testhead{display:none!important}
+body.reels.haspad,body.reels.rplay{padding-top:26vh;padding-top:26svh}body.reels.haspad #reelsCam,body.reels.rplay #reelsCam{height:26vh;height:26svh}body.reels.haspad .testhead,body.reels.rplay .testhead{display:none!important}
 .reels.haspad .arena,.reels.rplay .arena{justify-content:flex-start!important;padding-top:36px!important;padding-bottom:10px!important}.reels.haspad .arena .num{font-size:40px;margin:0}.reels.haspad .arena{gap:6px}.reels.haspad .numpad{margin-top:2px}
 .reels.haspad .ask input{padding:6px;font-size:22px}.reels.haspad div.ask.padded .btn{padding:8px 16px}
 .word{font-size:clamp(34px,8vw,68px);font-weight:800;padding:8px 18px;border-radius:14px}
@@ -718,6 +718,7 @@ let reelsRaf=0;
 function reelsState(){if(reelsRaf)return;reelsRaf=requestAnimationFrame(()=>{reelsRaf=0;const b=document.body;if(!b.classList.contains('reels')){b.classList.remove('rplay');return}
  const a=document.getElementById('arena');const play=!!a&&!a.querySelector('.intro')&&!a.classList.contains('fin');
  if(b.classList.contains('rplay')!==play){b.classList.toggle('rplay',play);reelsFit()}
+ if(play&&window.scrollY>0)window.scrollTo(0,0);
  if(!a)return;a.style.zoom='';if(!play)return;const top=a.getBoundingClientRect().top;const avail=window.innerHeight-54-Math.max(0,top);const need=a.scrollHeight;
  if(need>avail+2)a.style.zoom=String(Math.max(.55,avail/need))})}
 new MutationObserver(()=>{if(document.body.classList.contains('reels')||document.body.classList.contains('rplay'))reelsState()}).observe(document.body,{childList:true,subtree:true});
