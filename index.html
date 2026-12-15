@@ -472,7 +472,11 @@
     #main-header:has(#user-menu-wrap) #theme-toggle { display: none !important; }
     #profile-theme-toggle { display: none !important; }
     #user-menu-panel [data-menu="theme"] { display: block !important; }
-    #profile-sports-grid { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 2px 2px; scrollbar-width: thin; }
+    @media (min-width: 640px) {
+      #sport-chips { max-height: 92px; overflow-y: auto !important; overscroll-behavior: contain; padding: 2px 6px 4px 2px; scrollbar-width: thin !important; align-content: flex-start; }
+      #sport-chips::-webkit-scrollbar { display: block !important; width: 6px; }
+      #sport-chips::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); border-radius: 6px; }
+    }
     [data-pct-go] { cursor: pointer; }
     [data-pct-go]:hover { filter: brightness(1.15); text-decoration: underline; }
 </style>
