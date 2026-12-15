@@ -463,6 +463,7 @@
     #leaderboard-body tr[data-own-row] td:nth-child(-n+2) { background-color: color-mix(in srgb, var(--lbbg) 82%, #2563eb); }
     #leaderboard-body td:nth-child(2) { max-width: 124px; overflow: hidden; text-overflow: ellipsis; }
     #leaderboard-body td:nth-child(2) button { max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+    #leaderboard-body td:nth-child(2) button .lb-nm { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #leaderboard-body td:nth-child(4) > div { flex-wrap: nowrap; }
     #app-toast { font-size: 14px !important; }
   }
@@ -3995,9 +3996,7 @@
               <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-extrabold border ${rankBadgeClass}">#${idx + 1}</span>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <span translate="no" class="mobile-only mr-1">${getFlag(ath.country)}</span>${ath.gender === 'M' || ath.gender === 'Z' ? `<span class="g-dot g-${ath.gender}" title="${ath.gender === 'Z' ? 'Žena' : 'Muž'}"></span>` : ''}<button type="button" translate="no" data-open-profile="${escapeHtml(ath.id)}" class="notranslate font-bold text-sm hover:text-blue-600 transition cursor-pointer text-left whitespace-nowrap">
-                ${escapeHtml(surnameFirst(ath.name))}
-              </button>
+              <span translate="no" class="mobile-only mr-1">${getFlag(ath.country)}</span>${ath.gender === 'M' || ath.gender === 'Z' ? `<span class="g-dot g-${ath.gender}" title="${ath.gender === 'Z' ? 'Žena' : 'Muž'}"></span>` : ''}<button type="button" translate="no" data-open-profile="${escapeHtml(ath.id)}" class="notranslate font-bold text-sm hover:text-blue-600 transition cursor-pointer text-left whitespace-nowrap"><span class="lb-nm">${escapeHtml(surnameFirst(ath.name))}</span></button>
               ${ath.isCelebrity ? '<span class="ml-1.5 text-xs" title="Známa osobnosť">⭐</span>' : ''}
               ${isOwnRow ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold align-middle">TY</span>' : ''}
             </td>
@@ -6525,7 +6524,12 @@
     const t = s.trim(); if (!t) return null;
     let r = w(t);
     if (!r) r = pattern(t);
+    if (!r && window.HP && /Human Percentile/.test(t)) {
+      const k = t.replace(/Human Percentile/g, 'Porovnaj sa');
+      r = w(k) || pattern(k);
+    }
     if (!r) return null;
+    if (window.HP && window.HP_FIX) r = window.HP_FIX(r);
     const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
     return lead + r + tail;
   }
