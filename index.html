@@ -4820,10 +4820,30 @@
             return a.sp.name.localeCompare(b.sp.name, 'sk');
           });
 
+        // zmena percentilu oproti tomu, čo tento návštevník videl naposledy na tomto profile
+        const pctSeen = (() => { try { return JSON.parse(localStorage.getItem('hb-pct-seen')) || {}; } catch (e) { return {}; } })();
+        const pctBaseAll = (window.__pctBase = window.__pctBase || {});
+        const aKey = String(athlete.id);
+        if (!(aKey in pctBaseAll)) pctBaseAll[aKey] = pctSeen[aKey] ? Object.assign({}, pctSeen[aKey].p) : null;
+        const pctBase = pctBaseAll[aKey];
+        const pctNow = {};
+        setTimeout(() => { try {
+          if (!Object.keys(pctNow).length) return;
+          pctSeen[aKey] = { p: Object.assign({}, (pctSeen[aKey] || {}).p, pctNow), t: Date.now() };
+          const ks = Object.keys(pctSeen); if (ks.length > 300) ks.sort((x, y) => pctSeen[x].t - pctSeen[y].t).slice(0, ks.length - 300).forEach(k => delete pctSeen[k]);
+          localStorage.setItem('hb-pct-seen', JSON.stringify(pctSeen));
+        } catch (e) {} }, 0);
         rankedSports.forEach(({ sp, best, count, worldPct }) => {
           const isSelected = selectedProfileSportId === sp.id;
           const hasRecord = best !== null;
           const pctLabel = worldPct !== null ? `${worldPct.toFixed(1)}` : '—';
+          let pctDeltaHtml = '';
+          if (worldPct !== null) {
+            pctNow[sp.id] = Math.round(worldPct * 10) / 10;
+            const prev = pctBase && pctBase[sp.id] != null ? pctBase[sp.id] : null;
+            const d = prev !== null ? Math.round((pctNow[sp.id] - prev) * 10) / 10 : 0;
+            if (d) pctDeltaHtml = `<span data-no-tr class="text-[10px] font-semibold tabular-nums ${d > 0 ? 'text-emerald-600' : 'text-rose-600'}" title="Zmena od tvojej poslednej návštevy profilu">(${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)})</span>`;
+          }
 
           // kartička je klikateľná (filter merania + graf), názov testu je samostatný odkaz rovno na test
           const card = document.createElement('div');
@@ -4847,13 +4867,13 @@
                 ${sp.kind === 'cognitive' && sp.hbTest
                   ? `<a href="benchmark.html#${encodeURIComponent(sp.hbTest)}" data-test-link title="Otestuj sa" class="text-xs font-bold truncate underline decoration-dotted decoration-slate-400 underline-offset-4 ${hasRecord ? 'text-slate-900' : 'text-slate-400 font-semibold'}">${escapeHtml(sp.name)}</a>`
                   : `<span class="text-xs font-bold truncate ${hasRecord ? 'text-slate-900' : 'text-slate-400 font-semibold'}">${escapeHtml(sp.name)}</span>`}
-                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 tabular-nums ${
+                <span class="inline-flex items-center gap-1 shrink-0"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 tabular-nums ${
                   hasRecord && pctClass(worldPct)
                     ? 'border ' + pctClass(worldPct)
                     : hasRecord
                     ? 'bg-slate-100 text-slate-700'
                     : 'bg-slate-100/70 text-slate-400 font-semibold'
-                }" title="Percentil vo svete">${escapeHtml(pctLabel)}</span>
+                }" title="Percentil vo svete">${escapeHtml(pctLabel)}</span>${pctDeltaHtml}</span>
               </div>
               <div class="text-[11px] mt-0.5 truncate ${hasRecord ? 'font-bold text-[#2563eb]' : 'text-slate-400'}">
                 ${hasRecord ? escapeHtml(formatVal(best, sp.unit)) : 'Bez záznamu'}
