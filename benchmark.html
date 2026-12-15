@@ -242,6 +242,34 @@ textarea.cp{width:100%;min-height:120px;margin-top:10px;font:14px Inter;border-r
 .foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
 @media(max-width:600px){.hero::after{width:200px;height:200px;border-width:28px;right:-70px;bottom:-90px}.arena{padding-top:56px}}
 @media(prefers-reduced-motion:reduce){.card,.word.pop,.arena.bad{transition:none;animation:none}}
+/* turnaje */
+.tnote{display:inline-block;background:rgba(250,204,21,.18);border:1px solid rgba(250,204,21,.5);border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px}
+.tform{display:grid;gap:12px;max-width:560px;margin-top:18px;background:var(--card);border-radius:16px;padding:16px}
+.tform h3{margin:0}.tform label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.tform input,.tform select,#telo{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.tform fieldset{border:2px solid var(--line);border-radius:12px;display:grid;gap:8px;padding:10px 12px}.tform legend{font-weight:700;font-size:14px;padding:0 4px}
+.tform .trad{display:flex;gap:8px;align-items:center;font-weight:500}.tform .trad input{min-height:0;width:20px;height:20px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tcard{display:grid;gap:4px;text-decoration:none;background:var(--card);border-radius:16px;padding:14px 16px;border:2px solid transparent}
+.tcard:hover{border-color:var(--blue)}.tcard b{font-size:18px}.tcard small{color:var(--mut)}.tcard em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.tbadge{justify-self:start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--line)}
+.st-registration .tbadge{background:#facc15;color:#111}.st-running .tbadge{background:#16a34a;color:#fff}
+.treg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start;background:var(--card);border-radius:18px;padding:18px;margin-bottom:20px}
+@media(max-width:640px){.treg{grid-template-columns:minmax(0,1fr)}}
+.tqr{text-align:center;display:grid;gap:8px;justify-items:center}.tqr #tqr{width:220px;height:220px;background:#fff;border-radius:12px;padding:8px}.tqr svg{width:100%;height:100%}
+.tbig{font-size:20px;min-height:56px;padding:0 28px}.tok{font-weight:700;color:#16a34a}
+.tmy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#facc15;color:#111;border-radius:16px;padding:14px 18px;margin-bottom:20px;font-size:18px}
+.twin{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:20px;font-size:22px;font-weight:800}
+.tbkw{overflow:auto;max-height:75vh;background:var(--card);border-radius:16px;padding:12px;margin-bottom:22px}
+.tbk{display:grid;gap:10px;min-width:max-content}.tcol{display:flex;flex-direction:column;min-width:170px}
+.tcol h3{font-size:13px;margin:0 0 8px;color:var(--mut)}.tcol h3 small{font-weight:600}
+.tcolb{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:6px}
+.tm{display:grid;gap:1px;background:var(--bg);border-radius:8px;padding:5px 8px;font-size:13px;text-decoration:none;border:1px solid var(--line)}
+.tm div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}.tm div span{overflow:hidden;text-overflow:ellipsis}
+.tm .w{font-weight:700}.tm .lo{color:var(--mut)}.tm .me span{color:var(--blue)}.tm.mine{border:2px solid var(--blue)}.tm.live{box-shadow:0 0 0 2px #16a34a inset}
+.tprog{color:#16a34a;font-weight:600}
+.tpl{display:flex;flex-wrap:wrap;gap:6px}.tpl span{background:var(--card);border-radius:99px;padding:4px 12px;font-size:14px}.tpl .me{outline:2px solid var(--blue)}
+.decboard td.tw{font-weight:800;color:#16a34a}
 </style>
 </head>
 <body>
@@ -620,7 +648,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('[data-board]');if(b){e.preventDefault();location.href='index.html?sport='+encodeURIComponent(b.dataset.board)+(ME&&ME.gender?'&pct='+ME.gender:'')}},true);
 function home(){cleanup();CAP=null;if(document.body.classList.contains('reels'))reelsOff();const best=getBest(),VT=visibleTests();const n=VT.filter(t=>best[t.id]!=null).length;
  app.innerHTML=`<section class="band hero"><div class=wrap><h1>${tx('title')}</h1><p class=lead>${tx('sub').replace('{n}',VT.length)}</p>
- <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class=btn href="#desatboj">${dx('btn')}</a><a class=btn href="#duel">${dz('btn')}</a><a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
+ <div class=stats><div class=chip><b>${n}/${VT.length}</b>${tx('tested')}</div>${VT.length?`<a class=btn href="#${VT[R(0,VT.length-1)].id}">${tx('random')}</a>`:''}<a class=btn href="#desatboj">${dx('btn')}</a><a class=btn href="#duel">${dz('btn')}</a><a class=btn href="#turnaje" id=tourHomeBtn ${tourVisible()?'':'hidden'}>🏆 ${tz('title')}</a><a class="btn ghost" href="index.html">🏆 ${esc(BRD[lang]||BRD.en)}</a><button class="btn ghost" type=button id=qrh>📱 ${qs('btn')}</button>${PROCTOR_ON&&isStaff()?`<a class="btn ghost" href="#dohlad">${ps('homeBtn')}</a>`:''}</div></div></section>
  <section class=band>${(()=>{const card=t=>`<a class=card href="#${t.id}"><span class=glyph style="--g:${t.col}">${t.ic}</span><span class=ct><b>${L(t.name)}</b><small>${first(t)}</small><em>${best[t.id]!=null?tx('best')+': '+fmt(t,best[t.id]):tx('none')}</em></span>${sportOf(t)?`<span class=pctb role=link tabindex=0 data-board="${esc(sportOf(t).id)}" title="${esc(BRD[lang]||BRD.en)}" hidden></span>`:''}</a>`;
   if(!window.DISC)return `<div class="wrap grid">${VT.map(card).join('')}</div>`;
   return DISC.ORDER.map(c=>{const g=VT.filter(t=>DISC.catOfTest(t.id)===c);if(!g.length)return'';const col=DISC.CATS[c].color;
@@ -993,7 +1021,7 @@ function saveAccModal(){if(document.querySelector('.gate'))return;const T=it_();
 async function initRemote(){if(!sb)return;
  try{const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;ANON=!!(u&&u.is_anonymous);
   if(u){const r=await sb.from('profiles').select('id,display_name,birth_year,role,gender,country').eq('id',u.id).maybeSingle();ME=r.data||{id:u.id};try{sb.rpc('touch_last_seen').then(()=>{},()=>{})}catch(e){}}}catch(e){}
- authChecked=true;
+ authChecked=true;tourCfg(true).then(tourBtnSync);
  try{const {data,error}=await sb.from('sports').select('id,name,unit,kind,hb_test,active,lower_is_better').eq('kind','cognitive');
   if(!error&&data){SP={};data.forEach(s=>{if(s.hb_test)SP[s.hb_test]=s});remoteOk=true}}catch(e){}
  renderAuth();if(!(P&&!P.done))route();if(ME)submitPending();handleInvite();if(ANON&&ME&&ME.display_name){let u=false;try{u=new URLSearchParams(location.search).has('ulozit')}catch(e){}if(u){try{const x=new URL(location.href);x.searchParams.delete('ulozit');history.replaceState(null,'',x.pathname+x.search+x.hash)}catch(e){}saveAccModal()}else anonBar()}}
@@ -1310,7 +1338,162 @@ async function duelShowResult(){if(!DU)return;const {data}=await sb.from('duels'
  ${myElo!=null?`<p class=delo>Elo: <b>${myElo}</b> <span class="${dl>=0?'up':'down'}">${dl>=0?'+':''}${dl}</span></p>`:''}</div></section>
  <section class=band><div class=wrap style="text-align:center">${decTbl}<p id=drmsg class=lbl></p><div class=row style="justify-content:center"><button class=btn id=drematchIn hidden>${dz('acceptRematch')}</button><button class=btn id=drematch>${dz('rematch')}</button><a class="btn ghost" href="#duel">${dz('back')}</a></div></div></section>`;
  document.getElementById('drematch').onclick=async e=>{e.currentTarget.disabled=true;const {data:n,error}=await sb.rpc('duel_create',{p_test:d.test,p_opponent:null});if(error)return;try{DU.ch.send({type:'broadcast',event:'rematch',payload:{code:n.code}})}catch(x){}location.hash='duel='+n.code}}
+/* ===== Turnaje (fáza 1: KO pavúk) + Elo po disciplínach =====
+   Skryté, kým superadmin nezverejní (tour_settings). Zápas = 5 hier toho istého testu so spoločným seedom;
+   každá hra je celá jazda testu a jej výsledok ide aj do rebríčka a profilu (submitRun). */
+const TOUR_TESTS=['pocty','stroop','anagramy','skcz','vybrane','rotacia','schulte','pismeno','cas','uhol','ciara','bodky','farby','cisla','vizualna','simpanz'];
+const TOUR_CAP={farby:28,cisla:14,vizualna:15,simpanz:15};
+const TXX={
+sk:{title:'Turnaje',hidden:'Skryté: túto stránku vidíš len ty ako admin.',pubT:'Turnaje sú verejné',hidT:'Turnaje sú skryté',pubR:'Elo rebríčky sú verejné',hidR:'Elo rebríčky sú skryté',admin:'Admin',create:'Nový turnaj',name:'Názov',kind:'Druh turnaja',ko:'KO pavúk',swiss:'Švajčiarsky systém',groups:'Krížové tabuľky',stream:'Streamerský',soon:'čoskoro',mode:'Testy',single:'Jeden test celý turnaj',mix:'Mix: v každom kole iný test',langT:'Mix aj so slovenskými/českými jazykovými testami',start:'Začiatok',createBtn:'Vytvoriť a otvoriť prihlasovanie',list:'Turnaje',none:'Zatiaľ žiadne turnaje.',players:'hráčov',reg:'Prihlasovanie',running:'Hrá sa',done:'Skončený',cancelled:'Zrušený',startsIn:'Do začiatku',started:'Začína…',join:'Prihlásiť sa',leave:'Odhlásiť sa',joined:'Si prihlásený',login:'Na prihlásenie do turnaja sa musíš prihlásiť na stránku.',loginBtn:'Prihlásiť sa',regBtn:'Registrovať sa',noProfile:'Najprv si dokonči profil (registráciu).',closed:'Prihlasovanie je uzavreté.',scan:'Naskenuj a hraj',copy:'Kopírovať odkaz',copied:'Skopírované',startNow:'Spustiť hneď',cancel:'Zrušiť turnaj',cancelQ:'Naozaj zrušiť turnaj?',myMatch:'Tvoj zápas je pripravený',play:'Hrať môj zápas',bracket:'Pavúk',round:'Kolo',final:'Finále',semi:'Semifinále',quarter:'Štvrťfinále',bye:'voľný žreb',playing:'hrá sa',winner:'Víťaz turnaja',few:'Turnaj sa nehral: prihlásil sa menej ako 2 hráči.',adminCancel:'Turnaj zrušil admin.',games:'5 hier v zápase',kindKo:'KO pavúk',mixL:'Mix testov',back:'Turnaje',elo:'Elo podľa disciplín',eloHidden:'Skryté: vidíš len ty ako admin.',eloEmpty:'Zatiaľ nikto nehral.',game:'Hra',you:'Ty',opp:'Súper',waitOpp:'Čakám, kým súper dohrá hru {n}…',waitEnd:'Čakám na súperov posledný výsledok…',nextIn:'Hra {n} začína o {s} s',won:'Vyhral si zápas!',lost:'Prehral si zápas',draw:'Remíza na hry, rozhodli body',forfeitW:'Súper sa nedostavil, vyhrávaš.',forfeitL:'Zápas si prehral kontumačne.',resign:'Vzdať zápas',resignQ:'Naozaj sa vzdať? Zápas prehráš.',toTour:'Späť na turnaj',spect:'Tento zápas nehráš.',notFound:'Turnaj sa nenašiel.',rules:'Zápas má 5 hier toho istého testu, obaja dostanete rovnaké zadanie. Hru vyhrá lepší výsledok, zápas viac vyhratých hier. Pri rovnosti rozhoduje súčet výsledkov. Výsledky sa zapisujú aj do rebríčkov a profilu. Kto odíde alebo obnoví stránku počas hry, tú hru prehráva.',err:'Chyba',test:'Test',worst:'—',elochg:'Elo',minus:'na hry',auto:'Turnaj sa začne sám v čase začiatku.'},
+cz:{title:'Turnaje',hidden:'Skryté: tuto stránku vidíš jen ty jako admin.',pubT:'Turnaje jsou veřejné',hidT:'Turnaje jsou skryté',pubR:'Elo žebříčky jsou veřejné',hidR:'Elo žebříčky jsou skryté',admin:'Admin',create:'Nový turnaj',name:'Název',kind:'Druh turnaje',ko:'KO pavouk',swiss:'Švýcarský systém',groups:'Křížové tabulky',stream:'Streamerský',soon:'brzy',mode:'Testy',single:'Jeden test celý turnaj',mix:'Mix: v každém kole jiný test',langT:'Mix i se slovenskými/českými jazykovými testy',start:'Začátek',createBtn:'Vytvořit a otevřít přihlašování',list:'Turnaje',none:'Zatím žádné turnaje.',players:'hráčů',reg:'Přihlašování',running:'Hraje se',done:'Skončený',cancelled:'Zrušený',startsIn:'Do začátku',started:'Začíná…',join:'Přihlásit se',leave:'Odhlásit se',joined:'Jsi přihlášený',login:'Pro přihlášení do turnaje se musíš přihlásit na stránku.',loginBtn:'Přihlásit se',regBtn:'Registrovat se',noProfile:'Nejprve dokonči profil (registraci).',closed:'Přihlašování je uzavřené.',scan:'Naskenuj a hraj',copy:'Kopírovat odkaz',copied:'Zkopírováno',startNow:'Spustit hned',cancel:'Zrušit turnaj',cancelQ:'Opravdu zrušit turnaj?',myMatch:'Tvůj zápas je připravený',play:'Hrát můj zápas',bracket:'Pavouk',round:'Kolo',final:'Finále',semi:'Semifinále',quarter:'Čtvrtfinále',bye:'volný los',playing:'hraje se',winner:'Vítěz turnaje',few:'Turnaj se nehrál: přihlásili se méně než 2 hráči.',adminCancel:'Turnaj zrušil admin.',games:'5 her v zápase',kindKo:'KO pavouk',mixL:'Mix testů',back:'Turnaje',elo:'Elo podle disciplín',eloHidden:'Skryté: vidíš jen ty jako admin.',eloEmpty:'Zatím nikdo nehrál.',game:'Hra',you:'Ty',opp:'Soupeř',waitOpp:'Čekám, až soupeř dohraje hru {n}…',waitEnd:'Čekám na soupeřův poslední výsledek…',nextIn:'Hra {n} začíná za {s} s',won:'Vyhrál jsi zápas!',lost:'Prohrál jsi zápas',draw:'Remíza na hry, rozhodly body',forfeitW:'Soupeř nedorazil, vyhráváš.',forfeitL:'Zápas jsi prohrál kontumačně.',resign:'Vzdát zápas',resignQ:'Opravdu se vzdát? Zápas prohraješ.',toTour:'Zpět na turnaj',spect:'Tento zápas nehraješ.',notFound:'Turnaj se nenašel.',rules:'Zápas má 5 her stejného testu, oba dostanete stejné zadání. Hru vyhraje lepší výsledek, zápas více vyhraných her. Při rovnosti rozhoduje součet výsledků. Výsledky se zapisují i do žebříčků a profilu. Kdo odejde nebo obnoví stránku během hry, tu hru prohrává.',err:'Chyba',test:'Test',worst:'—',elochg:'Elo',minus:'na hry',auto:'Turnaj začne sám v čase začátku.'},
+en:{title:'Tournaments',hidden:'Hidden: only you can see this page as an admin.',pubT:'Tournaments are public',hidT:'Tournaments are hidden',pubR:'Elo ratings are public',hidR:'Elo ratings are hidden',admin:'Admin',create:'New tournament',name:'Name',kind:'Type',ko:'Knockout bracket',swiss:'Swiss system',groups:'Round-robin groups',stream:'Streamer',soon:'soon',mode:'Tests',single:'One test for the whole tournament',mix:'Mix: a different test each round',langT:'Mix includes Slovak/Czech language tests',start:'Start',createBtn:'Create and open registration',list:'Tournaments',none:'No tournaments yet.',players:'players',reg:'Registration',running:'In progress',done:'Finished',cancelled:'Cancelled',startsIn:'Starts in',started:'Starting…',join:'Join',leave:'Leave',joined:'You’re in',login:'Log in to join a tournament.',loginBtn:'Log in',regBtn:'Sign up',noProfile:'Finish your profile first.',closed:'Registration is closed.',scan:'Scan and play',copy:'Copy link',copied:'Copied',startNow:'Start now',cancel:'Cancel tournament',cancelQ:'Really cancel the tournament?',myMatch:'Your match is ready',play:'Play my match',bracket:'Bracket',round:'Round',final:'Final',semi:'Semifinal',quarter:'Quarterfinal',bye:'bye',playing:'playing',winner:'Tournament winner',few:'Not played: fewer than 2 players joined.',adminCancel:'Cancelled by the admin.',games:'5 games per match',kindKo:'Knockout',mixL:'Mixed tests',back:'Tournaments',elo:'Elo by event',eloHidden:'Hidden: only you can see this as an admin.',eloEmpty:'Nobody has played yet.',game:'Game',you:'You',opp:'Opponent',waitOpp:'Waiting for your opponent to finish game {n}…',waitEnd:'Waiting for your opponent’s last result…',nextIn:'Game {n} starts in {s} s',won:'You won the match!',lost:'You lost the match',draw:'Tied on games, decided on points',forfeitW:'Your opponent didn’t show up. You win.',forfeitL:'You lost by forfeit.',resign:'Resign',resignQ:'Really resign? You’ll lose the match.',toTour:'Back to the tournament',spect:'You’re not playing in this match.',notFound:'Tournament not found.',rules:'A match is 5 games of the same test with identical tasks for both players. The better result wins a game, more games win the match. Ties are decided by the sum of results. Results also count in the leaderboards and your profile. Leaving or reloading during a game loses that game.',err:'Error',test:'Test',worst:'—',elochg:'Elo',minus:'on games',auto:'The tournament starts automatically at the start time.'}};
+const tz=k=>(TXX[lang]||TXX.en)[k]??TXX.en[k];
+const tPl=n=>n+' '+(lang==='sk'?(n===1?'hráč':n>=2&&n<=4?'hráči':'hráčov'):lang==='cz'?(n===1?'hráč':n>=2&&n<=4?'hráči':'hráčů'):(n===1?'player':'players'));
+const TOUR={cfg:null,timers:[],rnd:null,playing:false};
+async function tourCfg(force){if(!sb)return null;if(TOUR.cfg&&!force)return TOUR.cfg;try{const {data,error}=await sb.rpc('tour_settings_get');if(!error&&data)TOUR.cfg=data}catch(e){}return TOUR.cfg}
+const tourVisible=()=>!!(TOUR.cfg&&(TOUR.cfg.tournaments_public||TOUR.cfg.admin));
+function tourBtnSync(){const b=document.getElementById('tourHomeBtn');if(b)b.hidden=!tourVisible()}
+function tourLeave(){TOUR.timers.forEach(x=>{clearInterval(x);clearTimeout(x)});TOUR.timers=[];if(TOUR.rnd){Math.random=TOUR.rnd;TOUR.rnd=null}TOUR.playing=false}
+const tEvery=(f,ms)=>{const i=setInterval(f,ms);TOUR.timers.push(i);return i};
+const tLater=(f,ms)=>{const i=setTimeout(f,ms);TOUR.timers.push(i);return i};
+const tTestName=id=>{const t=byId(id);return t?L(t.name):id};
+const tCount=ms=>{if(ms<=0)return '0:00';const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+' d ':'')+(d||h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const tStatus=s=>tz({registration:'reg',running:'running',done:'done',cancelled:'cancelled'}[s]||s);
+const tRoundName=(r,R)=>r===R?tz('final'):r===R-1?tz('semi'):r===R-2?tz('quarter'):tz('round')+' '+r;
+const tWho=(n,c)=>`<span translate=no>${flagEm(c)} ${esc(n||'?')}</span>`;
+function tShell(inner,back){app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="${back||'#'}" class=back>← ${back?tz('back'):tx('back')}</a></div>${inner}</div></section>`}
+async function tGate(){if(!sb)return false;if(!authChecked){app.innerHTML='<div class=arena><p>…</p></div>';await new Promise(r=>{const i=setInterval(()=>{if(authChecked){clearInterval(i);r()}},150)})}
+ await tourCfg(true);if(!tourVisible()){tShell(`<h1>🏆 ${tz('title')}</h1><p>${tz('notFound')}</p>`);return false}return true}
+function tErr(e){const m=String(e&&e.message||e||'');return /not_logged_in/.test(m)?tz('login'):/no_profile/.test(m)?tz('noProfile'):/closed/.test(m)?tz('closed'):/not_found/.test(m)?tz('notFound'):tz('err')+': '+m}
+
+/* ---------- prehľad turnajov ---------- */
+async function tourHome(){cleanup();CAP=null;tourLeave();if(!await tGate())return;const C=TOUR.cfg;
+ const kinds=[['ko',1],['swiss',0],['groups',0],['stream',0]];
+ const def=new Date(Date.now()+15*60000);def.setSeconds(0,0);const pad=n=>String(n).padStart(2,'0');
+ const defStr=`${def.getFullYear()}-${pad(def.getMonth()+1)}-${pad(def.getDate())}T${pad(def.getHours())}:${pad(def.getMinutes())}`;
+ const admin=C.admin?`<section class=band><div class=wrap><h2>${tz('admin')}</h2>
+  <div class=row style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ${C.tournaments_public?'':'ghost'}" id=tfT>${C.tournaments_public?'✅ '+tz('pubT'):'🔒 '+tz('hidT')}</button><button class="btn ${C.ratings_public?'':'ghost'}" id=tfR>${C.ratings_public?'✅ '+tz('pubR'):'🔒 '+tz('hidR')}</button></div>
+  <form class=tform id=tcreate><h3>${tz('create')}</h3>
+   <label>${tz('name')}<input id=tname maxlength=80 required value="${esc(tz('title'))} ${new Date().toLocaleDateString()}"></label>
+   <label>${tz('kind')}<select id=tkind>${kinds.map(([k,on])=>`<option value=${k} ${on?'':'disabled'}>${tz(k)}${on?'':' ('+tz('soon')+')'}</option>`).join('')}</select></label>
+   <fieldset><legend>${tz('mode')}</legend><label class=trad><input type=radio name=tmode value=single checked> ${tz('single')}</label><select id=ttest>${TOUR_TESTS.map(id=>`<option value=${id}>${esc(tTestName(id))}</option>`).join('')}</select>
+    <label class=trad><input type=radio name=tmode value=mix> ${tz('mix')}</label><label class=trad><input type=checkbox id=tlang checked> ${tz('langT')}</label></fieldset>
+   <label>${tz('start')}<input type=datetime-local id=tstart value="${defStr}" required></label>
+   <button class=btn>${tz('createBtn')}</button><p class=err id=terr></p></form></div></section>`:'';
+ const eloOn=C.ratings_public||C.admin;
+ app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#" class=back>← ${tx('back')}</a></div><h1>🏆 ${tz('title')}</h1>${C.tournaments_public?'':`<p class=tnote>🔒 ${tz('hidden')}</p>`}<p class=mut>${tz('rules')}</p></div></section>
+ ${admin}<section class=band><div class=wrap><h2>${tz('list')}</h2><div id=tlist class=tlist>…</div></div></section>
+ ${eloOn?`<section class=band><div class=wrap><h2>📈 ${tz('elo')}</h2>${C.ratings_public?'':`<p class=tnote>🔒 ${tz('eloHidden')}</p>`}<select id=telo>${TOUR_TESTS.map(id=>`<option value=${id}>${esc(tTestName(id))}</option>`).join('')}</select><div id=teloT class=decboard style="margin-top:12px">…</div></div></section>`:''}`;
+ if(C.admin){
+  document.getElementById('tfT').onclick=async()=>{const {data}=await sb.rpc('tour_set_flags',{p_tournaments:!C.tournaments_public,p_ratings:null});if(data)TOUR.cfg=data;tourHome()};
+  document.getElementById('tfR').onclick=async()=>{const {data}=await sb.rpc('tour_set_flags',{p_tournaments:null,p_ratings:!C.ratings_public});if(data)TOUR.cfg=data;tourHome()};
+  document.getElementById('tcreate').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button.btn');const mode=f.querySelector('input[name=tmode]:checked').value;
+   const st=new Date(document.getElementById('tstart').value);btn.disabled=true;
+   const {data,error}=await sb.rpc('tour_create',{p_name:document.getElementById('tname').value,p_kind:document.getElementById('tkind').value,p_mode:mode,p_test:mode==='single'?document.getElementById('ttest').value:null,p_starts_at:st.toISOString(),p_lang_tests:document.getElementById('tlang').checked});
+   btn.disabled=false;if(error){document.getElementById('terr').textContent=tErr(error);return}location.hash='turnaj='+data.code}}
+ const box=document.getElementById('tlist');
+ const draw=async()=>{const {data,error}=await sb.rpc('tour_list');if(!document.getElementById('tlist'))return;if(error){box.textContent=tErr(error);return}
+  if(!data||!data.length){box.innerHTML=`<p class=mut>${tz('none')}</p>`;return}
+  box.innerHTML=data.map(t=>`<a class="tcard st-${t.status}" href="#turnaj=${esc(t.code)}"><b>${esc(t.name)}</b><span class=tbadge>${tStatus(t.status)}</span><small>${tz(t.kind==='ko'?'kindKo':t.kind)} · ${t.mode==='mix'?tz('mixL'):esc(tTestName(t.test))} · ${tPl(t.players)}${t.joined?' · ✅':''}</small>${t.status==='registration'?`<em data-cd="${esc(t.starts_at)}"></em>`:t.status==='done'&&t.winner_name?`<em>🏆 ${esc(t.winner_name)}</em>`:''}</a>`).join('');tick()};
+ const tick=()=>box.querySelectorAll('[data-cd]').forEach(el=>{const ms=new Date(el.dataset.cd)-Date.now();el.textContent=ms>0?tz('startsIn')+' '+tCount(ms):tz('started')});
+ draw();tEvery(tick,1000);tEvery(draw,15000);
+ if(eloOn){const sel=document.getElementById('telo'),tb=document.getElementById('teloT');const load=async()=>{tb.textContent='…';const {data,error}=await sb.rpc('tour_ratings_board',{p_test:sel.value,p_limit:100});
+  if(error){tb.textContent=tErr(error);return}if(!data||!data.length){tb.innerHTML=`<p class=mut>${tz('eloEmpty')}</p>`;return}
+  tb.innerHTML=`<table><tbody>${data.map((r,k)=>`<tr class="${ME&&r.user_id===ME.id?'me':''}"><td>#${k+1}</td><td>${tWho(r.name,r.country)}</td><td class=mut style="font-size:13px">${r.wins}–${r.draws}–${r.losses}</td><td class=num2><b>${r.elo}</b></td></tr>`).join('')}</tbody></table>`};sel.onchange=load;load()}}
+
+/* ---------- detail turnaja ---------- */
+function tQR(box,url){const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();box.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){box.textContent=url}};
+ if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>{box.textContent=url};document.head.appendChild(s)}
+async function tourDetail(code){cleanup();CAP=null;tourLeave();if(!await tGate())return;
+ let V=null,shownStatus=null;const url=location.origin+location.pathname+'#turnaj='+code;
+ const load=async()=>{const {data,error}=await sb.rpc('tour_view',{p_code:code});if(error){tShell(`<h1>🏆</h1><p>${tErr(error)}</p>`,'#turnaje');tourLeave();return null}V=data;V.skew=new Date(V.now)-Date.now();return V};
+ const render=()=>{const t=V.t,P=V.players,names={};P.forEach(p=>names[p.id]=p);const C=TOUR.cfg;
+  const sub=`${tz(t.kind==='ko'?'kindKo':t.kind)} · ${t.mode==='mix'?tz('mixL'):esc(tTestName(t.test))} · ${tz('games')}`;
+  let top='';
+  if(t.status==='registration'){
+   const act=!ME?`<p>${tz('login')}</p><div class=row style="justify-content:flex-start"><a class=btn href="index.html?auth=login">${tz('loginBtn')}</a><a class="btn ghost" href="index.html?auth=register">${tz('regBtn')}</a></div>`:V.joined?`<p class=tok>✅ ${tz('joined')}</p><button class="btn ghost" id=tleave>${tz('leave')}</button>`:`<button class="btn tbig" id=tjoin>${tz('join')}</button>`;
+   top=`<div class=treg><div><p class=lbl>${tz('startsIn')}</p><div class=huge id=tcd>…</div><p class=mut>${tPl(P.length)} · ${tz('auto')}</p>${act}<p class=err id=terr></p>
+    ${C.admin?`<div class=row style="justify-content:flex-start;margin-top:12px"><button class="btn line" id=tnow>${tz('startNow')}</button><button class="btn line" id=tcancel>${tz('cancel')}</button></div>`:''}</div>
+    <div class=tqr><div id=tqr></div><p class=lbl>${tz('scan')}</p><button class="btn line" id=tcopy>${tz('copy')}</button></div></div>`}
+  else if(t.status==='running'&&V.my_match)top=`<div class=tmy><b>⚔️ ${tz('myMatch')}</b><a class="btn tbig" href="#tzapas=${V.my_match}">${tz('play')}</a></div>`;
+  else if(t.status==='done')top=`<div class=twin>🏆 ${tz('winner')}: ${tWho(t.winner_name,(names[t.winner]||{}).country)}</div>`;
+  else if(t.status==='cancelled')top=`<p class=tnote>${t.note==='few_players'?tz('few'):tz('adminCancel')}</p>`;
+  const tests=t.tests&&t.tests.length?`<p class=mut>${t.tests.map((x,i)=>`${tRoundName(i+1,t.rounds)}: ${esc(tTestName(x))}`).join(' · ')}</p>`:'';
+  let br='';
+  if(t.rounds){const M={};V.matches.forEach(m=>M[m.round+'-'+m.slot]=m);const n1=2**(t.rounds-1);
+   const side=(m,p,g,w)=>p?`<div class="${m.winner?(m.winner===p?'w':'lo'):''} ${ME&&p===ME.id?'me':''}">${tWho((names[p]||{}).name,(names[p]||{}).country)}<b>${m.status==='done'&&!m.bye?g:''}</b></div>`:`<div class=lo><span>${m.bye?tz('bye'):'?'}</span></div>`;
+   br=`<h2>${tz('bracket')}</h2><div class=tbkw><div class=tbk style="grid-template-columns:repeat(${t.rounds},minmax(170px,1fr))">${Array.from({length:t.rounds},(_,i)=>{const r=i+1,cnt=n1>>i;
+    return `<div class=tcol><h3>${tRoundName(r,t.rounds)}<br><small>${esc(tTestName(t.tests[i]))}</small></h3><div class=tcolb>${Array.from({length:cnt},(_,s)=>{const m=M[r+'-'+s];
+     if(!m)return `<div class=tm><div class=lo><span>?</span></div><div class=lo><span>?</span></div></div>`;
+     return `<${m.status==='ready'&&ME&&(m.a===ME.id||m.b===ME.id)?`a href="#tzapas=${m.id}"`:'div'} class="tm ${m.status==='ready'?'live':''} ${ME&&(m.a===ME.id||m.b===ME.id)?'mine':''}">${side(m,m.a,m.ga)}${side(m,m.b,m.gb)}${m.status==='ready'&&m.a&&m.b?`<small class=tprog>${tz('playing')} ${m.na}/5 · ${m.nb}/5</small>`:''}</${m.status==='ready'&&ME&&(m.a===ME.id||m.b===ME.id)?'a':'div'}>`}).join('')}</div></div>`}).join('')}</div></div>`}
+  const pl=`<h2>${tPl(P.length)}</h2><div class=tpl>${P.map(p=>`<span class="${ME&&p.id===ME.id?'me':''}">${tWho(p.name,p.country)}</span>`).join('')||'<span class=mut>—</span>'}</div>`;
+  app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="#turnaje" class=back>← ${tz('back')}</a><span class=tbadge>${tStatus(t.status)}</span></div><h1>🏆 ${esc(t.name)}</h1><p>${sub}</p>${tests}${C.tournaments_public?'':`<p class=tnote>🔒 ${tz('hidden')}</p>`}</div></section>
+  <section class=band><div class=wrap>${top}${br}${pl}</div></section>`;
+  shownStatus=t.status;
+  if(t.status==='registration'){tQR(document.getElementById('tqr'),url);
+   const cp=document.getElementById('tcopy');cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.textContent=tz('copied')}catch(e){cp.textContent=url}};
+   const j=document.getElementById('tjoin');if(j)j.onclick=async()=>{j.disabled=true;const {error}=await sb.rpc('tour_join',{p_code:code});if(error){document.getElementById('terr').textContent=tErr(error);j.disabled=false;return}await load();render()};
+   const l=document.getElementById('tleave');if(l)l.onclick=async()=>{l.disabled=true;await sb.rpc('tour_leave',{p_code:code});await load();render()};
+   const sn=document.getElementById('tnow');if(sn)sn.onclick=async()=>{await sb.rpc('tour_set_start',{p_id:t.id,p_starts_at:new Date().toISOString()});await load();render()};
+   const cc=document.getElementById('tcancel');if(cc)cc.onclick=async()=>{if(!confirm(tz('cancelQ')))return;await sb.rpc('tour_cancel',{p_id:t.id});await load();render()};
+   cdTick()}};
+ const cdTick=()=>{const el=document.getElementById('tcd');if(!el||!V)return;const ms=new Date(V.t.starts_at)-(Date.now()+V.skew);el.textContent=ms>0?tCount(ms):tz('started');if(ms<=0&&!TOUR.starting){TOUR.starting=true;load().then(d=>{TOUR.starting=false;if(d)render()})}};
+ if(!await load())return;render();
+ tEvery(cdTick,1000);
+ tEvery(async()=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;const d=await load();if(d)render()},V.t.status==='running'?5000:10000)}
+
+/* ---------- zápas ---------- */
+async function tourMatch(id){cleanup();CAP=null;tourLeave();if(!await tGate())return;
+ if(!ME){tShell(`<h1>⚔️</h1><p>${tz('login')}</p>`,'#turnaje');return}
+ let m=null;
+ const get=async(fn,args)=>{const {data,error}=await sb.rpc(fn||'tour_match',args||{p_match:id});if(error)throw error;m=data;return m};
+ try{await get()}catch(e){tShell(`<h1>⚔️</h1><p>${tErr(e)}</p>`,'#turnaje');return}
+ const back='#turnaj='+m.tournament;
+ const side=()=>{const a=m.me===m.a;return{a,myN:a?m.n_a:m.n_b,otN:a?m.n_b:m.n_a,my:a?m.res_a:m.res_b,ot:a?m.res_b:m.res_a,oName:a?m.b_name:m.a_name,oC:a?m.b_country:m.a_country,myElo:a?m.a_elo:m.b_elo,oElo:a?m.b_elo:m.a_elo}};
+ const t=byId(m.test);
+ const fv=v=>v==null?'':(+v>=999999?tz('worst'):fmt(t,+v));
+ const tally=s=>{let w=0,l=0;const n=Math.min(s.my.length,s.ot.length);for(let i=0;i<n;i++){const x=+s.my[i],y=+s.ot[i];if(x!==y){((x<y)===m.low)?w++:l++}}return[w,l]};
+ const table=s=>{const n=Math.max(s.my.length,s.ot.length);if(!n)return '';let r='';for(let i=0;i<n;i++){const x=s.my[i],y=i<s.ot.length?s.ot[i]:null;const win=y!=null&&x!=null&&+x!==+y&&((+x<+y)===m.low),lose=y!=null&&x!=null&&+x!==+y&&!win;
+  r+=`<tr><td>${tz('game')} ${i+1}</td><td class="${win?'tw':''}">${fv(x)}</td><td class="${lose?'tw':''}">${y==null?'…':fv(y)}</td></tr>`}
+  return `<div class=decboard><table><thead><tr><th></th><th>${tz('you')}</th><th>${esc(s.oName||'?')}</th></tr></thead><tbody>${r}</tbody></table></div>`};
+ const head=s=>{const [w,l]=tally(s);return `<div class=dstrip><span translate=no>⚔️ ${flagEm(s.oC)} <b>${esc(s.oName||'?')}</b> · ${esc(L(t.name))}</span><span>${tz('you')} <b>${w}</b> : <b>${l}</b> · ${tz('opp')} ${Math.min(s.otN,m.games)}/${m.games}</span></div>`};
+ if(m.me!==m.a&&m.me!==m.b){tShell(`<h1>⚔️ ${esc(m.a_name||'?')} – ${esc(m.b_name||'?')}</h1><p>${tz('spect')}</p>`,back);return}
+ const done=()=>{tourLeave();const s=side(),win=m.winner===m.me;const ff=m.forfeit;const [w,l]=tally(s);
+  const ttl=ff?(win?tz('forfeitW'):tz('forfeitL')):win?tz('won'):tz('lost');
+  const eloTxt=(TOUR.cfg&&(TOUR.cfg.ratings_public||TOUR.cfg.admin)&&m.elo_delta!=null)?`<p class=mut>${tz('elochg')} (${esc(L(t.name))}): ${(()=>{const d=(s.a?1:-1)*m.elo_delta;return (d>=0?'+':'')+d})()}</p>`:'';
+  app.innerHTML=`<section class="band testhead"><div class=wrap><div class=thtop><a href="${back}" class=back>← ${tz('toTour')}</a></div><h1>${win?'🏆':'⚔️'} ${ttl}</h1><p translate=no>${tz('you')} <b>${w}</b> : <b>${l}</b> ${flagEm(s.oC)} ${esc(s.oName||'?')}${w===l&&!ff?' · '+tz('draw'):''}</p>${eloTxt}</div></section>
+  <section class=band><div class=wrap>${table(s)}<div class=row style="margin-top:18px"><a class=btn href="${back}">${tz('toTour')}</a></div></div></section>`};
+ const shell=(s,inner)=>{app.innerHTML=`${head(s)}<section class="band testhead"><div class=wrap><div class=thtop><a href="${back}" class=back>← ${tz('toTour')}</a><button class="btn line" id=tres>${tz('resign')}</button></div><h1>${esc(m.tname)} · ${tRoundName(m.round,m.rounds)}</h1><p>${esc(L(t.name))}: ${esc(L(t.desc))}</p></div></section><div id=arena class=arena>${inner}</div><section class=band><div class=wrap>${table(s)}</div></section>`;
+  const r=document.getElementById('tres');if(r)r.onclick=async()=>{if(!confirm(tz('resignQ')))return;try{await get('tour_resign')}catch(e){}loop()}};
+ const loop=async()=>{if(TOUR.playing)return;TOUR.timers.forEach(x=>{clearInterval(x);clearTimeout(x)});TOUR.timers=[];
+  try{await get()}catch(e){return}
+  if(location.hash!=='#tzapas='+id)return;
+  if(m.status==='done')return done();
+  let s=side();
+  // obnovená stránka počas hry = tá hra prehratá
+  if(store.get('tour-run-'+id+'-'+s.myN)){store.set('tour-run-'+id+'-'+s.myN,null);try{await get('tour_game',{p_match:id,p_game:s.myN,p_score:null,p_flagged:true})}catch(e){}return loop()}
+  if(s.myN>=m.games||s.myN>s.otN){
+   shell(s,`<p class=lbl>${s.myN>=m.games?tz('waitEnd'):tz('waitOpp').replace('{n}',s.myN)}</p><div class=spin></div>`);
+   tEvery(async()=>{if(TOUR.playing)return;const before=side().otN;try{await get('tour_claim')}catch(e){return}if(m.status==='done'||side().otN!==before)loop()},4000);return}
+  const g=s.myN;let n=g===0?5:4;
+  shell(s,`<p class=lbl>${tz('game')} ${g+1}/${m.games}</p><div class="glyph big">${t.icBig||t.ic||''}</div><p class=lbl id=tnext>${tz('nextIn').replace('{n}',g+1).replace('{s}',n)}</p>`);
+  tEvery(()=>{n--;const e=document.getElementById('tnext');if(n>0){if(e)e.textContent=tz('nextIn').replace('{n}',g+1).replace('{s}',n)}else{TOUR.timers.forEach(x=>{clearInterval(x);clearTimeout(x)});TOUR.timers=[];play(g)}},1000)};
+ const play=g=>{const s=side();TOUR.playing=true;store.set('tour-run-'+id+'-'+g,1);
+  app.innerHTML=`${head(s)}<section class="band testhead"><div class=wrap><h1>${tz('game')} ${g+1}/${m.games} · ${esc(L(t.name))}</h1><p>${esc(L(t.desc))}</p></div></section><div id=arena class=arena></div>`;
+  TOUR.rnd=Math.random;Math.random=seedRand((m.seed+g*7919)|0);CAP=TOUR_CAP[t.id]||null;
+  runTest(t,async(v,det,fl)=>{CAP=null;if(TOUR.rnd){Math.random=TOUR.rnd;TOUR.rnd=null}
+   const bad=!!(fl&&fl.length);const a=fresh();a.innerHTML=`<p class=lbl>${tz('game')} ${g+1}/${m.games}</p><div class=huge>${v!=null?fmt(t,v):'—'}</div><p class=save id=save></p><div class=spin></div>`;
+   try{await get('tour_game',{p_match:id,p_game:g,p_score:v,p_flagged:bad})}catch(e){}
+   store.set('tour-run-'+id+'-'+g,null);
+   if(!bad&&v!=null){const best=getBest(),old=best[t.id];if(old==null||(t.low?v<old:v>old)){best[t.id]=v;store.set('best',best)}submitRun(t,v,det,fl).catch(()=>{})}
+   TOUR.playing=false;tLater(loop,1800)})};
+ loop()}
+
 function route(){const id=location.hash.slice(1);
+ if(!/^(turnaje|turnaj=|tzapas=)/.test(id))tourLeave();
+ if(id==='turnaje'){tourHome();window.scrollTo(0,0);return}
+ if(id.startsWith('turnaj=')){tourDetail(id.slice(7));window.scrollTo(0,0);return}
+ if(id.startsWith('tzapas=')){tourMatch(id.slice(7));window.scrollTo(0,0);return}
  if(id!=='duel'&&!id.startsWith('duel='))duelLeave();
  if(id==='duel'){duelLobby();window.scrollTo(0,0);return}
  if(id.startsWith('duel=')){duelRoom(id.slice(5));window.scrollTo(0,0);return}
