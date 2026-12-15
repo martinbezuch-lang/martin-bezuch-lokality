@@ -473,10 +473,13 @@
     #profile-theme-toggle { display: none !important; }
     #user-menu-panel [data-menu="theme"] { display: block !important; }
     #sport-chips { display: block !important; overflow: visible !important; }
-    .sport-dd { display: flex; align-items: center; gap: 10px; max-width: 460px; padding: 6px 12px; border-radius: 14px; border: 2px solid rgba(148,163,184,.35); background: rgba(100,116,139,.08); }
-    .sport-dd:focus-within { border-color: #2563eb; }
-    .sport-dd-ic { display: inline-flex; flex: none; }
-    .sport-dd select { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; background: transparent; color: inherit; border: 0; outline: none; padding: 6px 0; cursor: pointer; }
+    .sport-dd { display: flex; align-items: center; gap: 10px; max-width: 420px; padding: 2px 4px 2px 14px; border-radius: 12px; border: 0; background: rgba(100,116,139,.10); transition: background .15s; }
+    .sport-dd:hover { background: rgba(100,116,139,.16); }
+    .sport-dd:focus-within { box-shadow: 0 0 0 2px rgba(37,99,235,.45); }
+    body.dark-chess .sport-dd { background: rgba(255,255,255,.04); }
+    body.dark-chess .sport-dd:hover { background: rgba(255,255,255,.07); }
+    .sport-dd-ic { display: inline-flex; flex: none; opacity: .9; }
+    .sport-dd select, body.dark-chess .sport-dd select { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; font: inherit; font-size: 15px; font-weight: 700; color: inherit; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center !important; border: 0 !important; box-shadow: none !important; outline: none; padding: 11px 36px 11px 0; cursor: pointer; }
     body.dark-chess .sport-dd select option, body.dark-chess .sport-dd select optgroup { background: #14203a; color: #eef2f8; }
     [data-pct-go] { cursor: pointer; }
     [data-pct-go]:hover { filter: brightness(1.15); text-decoration: underline; }
