@@ -472,11 +472,12 @@
     #main-header:has(#user-menu-wrap) #theme-toggle { display: none !important; }
     #profile-theme-toggle { display: none !important; }
     #user-menu-panel [data-menu="theme"] { display: block !important; }
-    @media (min-width: 640px) {
-      #sport-chips { max-height: 92px; overflow-y: auto !important; overscroll-behavior: contain; padding: 2px 6px 4px 2px; scrollbar-width: thin !important; align-content: flex-start; }
-      #sport-chips::-webkit-scrollbar { display: block !important; width: 6px; }
-      #sport-chips::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); border-radius: 6px; }
-    }
+    #sport-chips { display: block !important; overflow: visible !important; }
+    .sport-dd { display: flex; align-items: center; gap: 10px; max-width: 460px; padding: 6px 12px; border-radius: 14px; border: 2px solid rgba(148,163,184,.35); background: rgba(100,116,139,.08); }
+    .sport-dd:focus-within { border-color: #2563eb; }
+    .sport-dd-ic { display: inline-flex; flex: none; }
+    .sport-dd select { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; background: transparent; color: inherit; border: 0; outline: none; padding: 6px 0; cursor: pointer; }
+    body.dark-chess .sport-dd select option, body.dark-chess .sport-dd select optgroup { background: #14203a; color: #eef2f8; }
     [data-pct-go] { cursor: pointer; }
     [data-pct-go]:hover { filter: brightness(1.15); text-decoration: underline; }
 </style>
@@ -3653,7 +3654,7 @@
         const sel = document.getElementById('header-sport-select'); if (sel) sel.value = id;
         currentPage = 1;
         renderLeaderboard();
-        try { const box = document.getElementById('sport-chips'); const i = (window.__chipOrder || []).indexOf(id); const chip = box && box.children[i]; if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
+        { const dd = document.getElementById('sport-dd'); if (dd) dd.value = id; }
       }
       function renderLbExtras() {
         const order = window.__chipOrder || [];
@@ -3735,24 +3736,17 @@
         db.sports.forEach(sp => { sportTotal[sp.id] = db.athletes.filter(a => getAthleteBestInSport(a, sp.id) !== null).length; });
         const sortedSports = db.sports.filter(sp => (sportTotal[sp.id] > 0 && hbLangOk(sp)) || sp.id === selectedSportId).sort((a, b) => (window.DISC ? DISC.order(a) - DISC.order(b) : ((a.kind === 'cognitive' ? 0 : 1) - (b.kind === 'cognitive' ? 0 : 1))) || (sportCnt[b.id] - sportCnt[a.id]) || String(a.name).localeCompare(String(b.name), 'sk'));
         window.__chipOrder = sortedSports.map(sp => sp.id);
-        sortedSports.forEach(sp => {
-          const active = sp.id === selectedSportId;
-          const color = window.DISC ? DISC.color(sp) : '#2563eb';
-          const cnt = sportCnt[sp.id];
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer inline-flex items-center gap-1.5 ' +
-            (active ? 'text-white border-transparent shadow-sm' : 'bg-slate-500/10 hover:bg-slate-500/20 border-slate-500/15');
-          if (active) b.style.backgroundColor = color;
-          b.innerHTML = `${window.DISC ? `<span style="color:${active ? '#fff' : color}">${DISC.icon(sp, 14)}</span>` : ''}${escapeHtml(sp.name)}<span class="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${active ? 'bg-white/25' : 'bg-slate-500/20'}" title="Počet účastníkov">${cnt}</span>`;
-          b.addEventListener('click', () => {
-            selectedSportId = sp.id;
-            const sel = document.getElementById('header-sport-select');
-            if (sel) sel.value = sp.id;
-            currentPage = 1;
-            renderLeaderboard();
-          });
-          box.appendChild(b);
+        const cur = sortedSports.find(sp => sp.id === selectedSportId) || sortedSports[0];
+        const opt = sp => `<option value="${escapeHtml(sp.id)}"${sp.id === selectedSportId ? ' selected' : ''}>${escapeHtml(sp.name)} (${sportCnt[sp.id]})</option>`;
+        const head = sortedSports.filter(sp => sp.kind === 'cognitive'), body = sortedSports.filter(sp => sp.kind !== 'cognitive');
+        const curColor = cur && window.DISC ? DISC.color(cur) : '#2563eb';
+        box.innerHTML = `<label class="sport-dd" title="Vyber disciplínu"><span class="sport-dd-ic" style="color:${curColor}">${cur && window.DISC ? DISC.icon(cur, 20) : '🏆'}</span><select id="sport-dd" aria-label="Disciplína">${head.length ? `<optgroup label="🧠 Hlava – testy">${head.map(opt).join('')}</optgroup>` : ''}${body.length ? `<optgroup label="💪 Telo – šport">${body.map(opt).join('')}</optgroup>` : ''}</select></label>`;
+        box.querySelector('#sport-dd').addEventListener('change', (e) => {
+          selectedSportId = e.target.value;
+          const sel = document.getElementById('header-sport-select');
+          if (sel) sel.value = selectedSportId;
+          currentPage = 1;
+          renderLeaderboard();
         });
       }
 
