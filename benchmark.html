@@ -773,10 +773,10 @@ function finish(t,v,detail){cleanup();logEv('test_done',t.id);const a=fresh();co
  const rec=!G&&!sus.length&&(old==null||(t.low?v<old:v>old));if(rec){best[t.id]=v;store.set('best',best)}
  if(!G&&!sus.length){const hist=store.get('hist')||{};hist[t.id]=[...(hist[t.id]||[]),v].slice(-10);store.set('hist',hist)}
  if(G){const s=sportOf(t);if(s&&!sus.length)store.set('pending',{sport:s.id,score:v,detail:detail||null,device:runDev,lang,place:placeName(),ts:Date.now()});else store.set('pending',null);setTimeout(()=>gateModal(t,v),700)}
- a.classList.add('fin');a.innerHTML=`<p class=lbl>${tx('score')}</p><div class=huge>${fmt(t,v)}</div><p class=save id=save></p><p class=quick id=quick></p>${detail?`<p>${esc(detail)}</p>`:''}${sus.length?`<div class=sus><b>${tx('sus')}</b>${sus.map(k=>`<span>${tx('f_'+k)}</span>`).join('')}</div>`:''}${rec&&old!=null?`<p class=rec>${tx('newBest')}</p>`:''}${best[t.id]!=null?`<p class=lbl>${tx('best')}: ${fmt(t,best[t.id])}</p>`:''}<div class=row><button class=btn id=again>${tx('again')}</button><a class="btn ghost" href="#">${tx('back')}</a></div>`;
- SHARE={};{const rw=a.querySelector('.row');if(rw&&!sus.length){const sh=document.createElement('button');sh.type='button';sh.className='btn ghost';sh.textContent='📸 '+shx('btn');sh.onclick=()=>shareCard(t,v,rec&&old!=null);rw.insertBefore(sh,rw.children[1]||null)}}
+ a.classList.add('fin');a.innerHTML=`<p class=lbl>${tx('score')}</p><div class=huge>${fmt(t,v)}</div><p class=save id=save></p><p class=quick id=quick></p>${detail?`<p>${esc(detail)}</p>`:''}${sus.length?`<div class=sus><b>${tx('sus')}</b>${sus.map(k=>`<span>${tx('f_'+k)}</span>`).join('')}</div>`:''}${rec&&old!=null?`<p class=rec>${tx('newBest')}</p>`:''}${best[t.id]!=null?`<p class="lbl lbest">${tx('best')}: ${fmt(t,best[t.id])}</p>`:''}<div class=row><button class=btn id=again>${tx('again')}</button><a class="btn ghost" href="#">${tx('back')}</a></div>`;
+ SHARE={};SHARE_NOPB=false;{const rw=a.querySelector('.row');if(rw&&!sus.length){const sh=document.createElement('button');sh.type='button';sh.className='btn ghost';sh.textContent='📸 '+shx('btn');sh.onclick=()=>shareCard(t,v,rec&&old!=null&&!SHARE_NOPB);rw.insertBefore(sh,rw.children[1]||null)}}
  {const rw=a.querySelector('.row');if(rw){const qb=document.createElement('button');qb.type='button';qb.className='btn ghost';qb.textContent='📱 '+qs('btn');qb.onclick=()=>qrModal(t);rw.appendChild(qb)}}
- document.getElementById('again').onclick=()=>start(t);if(document.body.classList.contains('reels'))window.scrollTo(0,0);stats(t);submitRun(t,v,detail,sus).finally(()=>{PCT_CACHE=null;quickLoad(t);cmpLoad(t)})}
+ document.getElementById('again').onclick=()=>start(t);if(document.body.classList.contains('reels'))window.scrollTo(0,0);stats(t);submitRun(t,v,detail,sus).finally(()=>{PCT_CACHE=null;quickLoad(t,v);cmpLoad(t)})}
 
 /* ===== Testovanie pod dohľadom ===== */
 // Zatiaľ skryté: tlačidlo sa nezobrazuje a adresa #dohlad vedie na zoznam testov. Zapnete zmenou na true.
@@ -933,7 +933,7 @@ const ctry=n=>{if(!n)return '';if(lang==='sk')return n;const c=CISO[n];if(!c)ret
 const ofW=()=>({sk:'z',cz:'z',en:'of',de:'von',fr:'sur',es:'de',it:'su',pt:'de',pl:'z',uk:'з',ro:'din',nl:'van',id:'dari',fil:'sa'})[lang]||'/';
 
 /* ===== Poradie v rebríčku a rebríček priateľov (rovnaké pravidlá ako hlavný rebríček) ===== */
-const BOARD={};
+const BOARD={};let SHARE_NOPB=false;
 async function boardData(s,fresh){if(!fresh&&BOARD[s.id])return BOARD[s.id];
  const [r,p,tp,fr]=await Promise.all([
   sb.from('records').select('user_id,value').eq('sport_id',s.id),
@@ -950,14 +950,15 @@ async function boardData(s,fresh){if(!fresh&&BOARD[s.id])return BOARD[s.id];
   for(let i=1;i<5;i++){const x=A[i],y=B[i];if(x===undefined&&y===undefined)return 0;if(x===undefined)return 1;if(y===undefined)return -1;if(x!==y)return low?x-y:y-x}return 0};
  return BOARD[s.id]={best,prof,friends,cmp}}
 
-async function quickLoad(t){const el=document.getElementById('quick'),s=sportOf(t);if(!el||!sb||!s||!ME)return;
+async function quickLoad(t,v){const el=document.getElementById('quick'),s=sportOf(t);if(!el||!sb||!s||!ME)return;
  try{const B=await boardData(s,true),me=B.prof.get(ME.id),mb=B.best.get(ME.id);if(!me||mb==null||!el.isConnected)return;
-  const pool=[...B.best.keys()].filter(id=>{const q=B.prof.get(id);return q&&q.gender===me.gender&&q.country===me.country}).sort(B.cmp);
+  if(v!=null&&(s.lower_is_better?+mb<+v-1e-9:+mb>+v+1e-9)){const a=el.parentNode;a&&a.querySelectorAll('.rec,.lbest').forEach(x=>x.remove());SHARE_NOPB=true}
+  const pool=[...B.best.keys()].filter(id=>B.prof.has(id)).sort(B.cmp);
   const rank=pool.indexOf(ME.id)+1;if(!rank)return;
   let worse=0,eq=0;pool.forEach(id=>{if(id===ME.id)return;const c=B.cmp(ME.id,id);if(c<0)worse++;else if(c===0)eq++});
   const pct=pool.length>=2?Math.min(99.9,(worse+eq/2+0.5)/pool.length*100):null;
-  SHARE={rank,of:pool.length,pct:pct!=null?Math.round(pct):null,group:(me.country||'')+' · '+(me.gender==='Z'?qk('women'):qk('men')),name:me.display_name||''};
-  el.innerHTML=`<a href="index.html?sport=${encodeURIComponent(s.id)}">🏆 <b>#${rank}</b> ${ofW()} ${pool.length}</a> · ${esc(me.gender==='Z'?qk('women'):qk('men'))} · ${esc(ctry(me.country))}<br>${qk('pb')} <b>${fmt(t,mb)}</b>${pct!=null?` · ${qk('pctl')} <b>${Math.round(pct)}</b>`:''} · <a href="index.html?sport=${encodeURIComponent(s.id)}">${rs('board')} →</a>`}
+  SHARE={rank,of:pool.length,pct:pct!=null?Math.round(pct):null,group:'🌍',name:me.display_name||''};
+  el.innerHTML=`<a href="index.html?sport=${encodeURIComponent(s.id)}">🏆 <b>#${rank}</b> ${ofW()} ${pool.length}</a> 🌍<br>${qk('pb')} <b>${fmt(t,mb)}</b>${pct!=null?` · ${qk('pctl')} <b>${Math.round(pct)}</b>`:''} · <a href="index.html?sport=${encodeURIComponent(s.id)}">${rs('board')} →</a>`}
  catch(e){}}
 
 async function friendsBoard(t,host){const s=sportOf(t);if(!host||!sb||!s||!ME)return;
