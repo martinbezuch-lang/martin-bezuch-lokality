@@ -645,7 +645,7 @@
       <div id="rot-notice" class="hidden border-b border-amber-500/30 bg-amber-500/10 px-4 sm:px-6 py-2 text-xs sm:text-sm"></div>
       <div id="my-rank-banner" class="hidden border-b border-blue-500/25 bg-blue-500/10 text-xs sm:text-sm"></div>
 
-      <div class="overflow-auto sm:max-h-[75vh]">
+      <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider opacity-70">
@@ -1738,7 +1738,7 @@
       let selectedAgeAtRecord = null;
       let searchQuery = '';
       let currentPage = 1;
-      const PAGE_SIZE = 100;
+      const PAGE_SIZE = 50;
       let activeProfileAthleteId = null;
       let profileKind = (() => { try { const v = localStorage.getItem('profile_kind'); return v === 'body' || v === 'mind' ? v : ''; } catch (e) { return ''; } })();
       // testy len pre slovenčinu/češtinu (Slovenské či české?, Vybrané slová) sa v iných jazykoch neukazujú
