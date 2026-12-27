@@ -4862,7 +4862,7 @@
             pctNow[sp.id] = Math.round(worldPct * 10) / 10;
             const prev = pctBase && pctBase[sp.id] != null ? pctBase[sp.id] : null;
             const d = prev !== null ? Math.round((pctNow[sp.id] - prev) * 10) / 10 : 0;
-            if (d) pctDeltaHtml = `<span data-no-tr class="text-[10px] font-semibold tabular-nums ${d > 0 ? 'text-emerald-600' : 'text-rose-600'}" title="Zmena od tvojej poslednej návštevy profilu">(${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)})</span>`;
+            /* zmena percentilu sa nezobrazuje */
           }
 
           // kartička je klikateľná (filter merania + graf), názov testu je samostatný odkaz rovno na test
